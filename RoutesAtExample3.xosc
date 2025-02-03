@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSCENARIO>
+   <FileHeader revMajor="1"
+               revMinor="0"
+               date="2020-05-16T17:00:00"
+               author="SimS"
+               description=""/>
+   <Catalog name="RoutesAtExample3">
+      <!--Car route-->
+      <Route name="Strehlener" closed="false">
+         <Waypoint routeStrategy="leastIntersections">
+            <Position>
+               <LanePosition roadId="16" laneId="-1" offset="0" s="0"/>
+            </Position>
+         </Waypoint>
+         <Waypoint routeStrategy="leastIntersections">
+            <Position>
+               <LanePosition roadId="3" laneId="-1" offset="0" s="0"/>
+            </Position>
+         </Waypoint>
+      </Route>
+      <!-- Bike route -->
+      <Route name="Gerhart-Hauptmann" closed="false">
+         <Waypoint routeStrategy="fastest">
+            <Position>
+               <LanePosition roadId="36" laneId="-2" offset="0" s="46"/>
+            </Position>
+         </Waypoint>
+         <Waypoint routeStrategy="fastest">
+            <Position>
+               <LanePosition roadId="80" laneId="-1" offset="0" s="0"/>
+            </Position>
+         </Waypoint>
+         <Waypoint routeStrategy="fastest">
+            <Position>
+               <LanePosition roadId="27" laneId="-2" offset="0" s="0"/>
+            </Position>
+         </Waypoint>
+         <Waypoint routeStrategy="fastest">
+            <Position>
+               <LanePosition roadId="6" laneId="-1" offset="0" s="0"/>
+            </Position>
+         </Waypoint>
+      </Route>
+   </Catalog>
+</OpenSCENARIO>

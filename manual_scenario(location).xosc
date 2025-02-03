@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Demonstrate how a simple trajectory can be defined and assigned to a moving -->
-<!-- entity, in this case a pedestrian. A collision, detected by the Collision   -->
-<!-- condition, is indicated by pedestrian falling (roll rotation). However, the -->
-<!-- pedestrian rises quickly indicating that he or she survived the situation.  -->
 <OpenSCENARIO>
    <FileHeader revMajor="1"
                revMinor="0"
@@ -26,8 +22,7 @@
       </PedestrianCatalog>
    </CatalogLocations>
    <RoadNetwork>
-      <LogicFile filepath="../xodr/fabriksgatan.xodr"/>
-      <SceneGraphFile filepath="../models/fabriksgatan.osgb"/>
+      <LogicFile filepath="../xodr/example_3_map.xodr"/>
    </RoadNetwork>
    <Entities>
        <ScenarioObject name="Ego">
@@ -44,7 +39,7 @@
                <PrivateAction>
                   <RoutingAction>
                      <AssignRouteAction>
-                        <CatalogReference catalogName="RoutesAtFabriksgatan" entryName="HostStraightRoute"/>
+                        <CatalogReference catalogName="RoutesAtExample3" entryName="Strehlener"/>
                      </AssignRouteAction>
                   </RoutingAction>
                </PrivateAction>
@@ -53,10 +48,10 @@
                      <Position>
                         <RoutePosition>
                            <RouteRef>
-                              <CatalogReference catalogName="RoutesAtFabriksgatan" entryName="HostStraightRoute"/>
+                              <CatalogReference catalogName="RoutesAtExample3" entryName="Strehlener"/>
                            </RouteRef>
                            <InRoutePosition>
-                              <FromLaneCoordinates pathS="30" laneId="1"/>
+                              <FromLaneCoordinates pathS="30" laneId="-1"/>
                            </InRoutePosition>
                         </RoutePosition>
                      </Position>
@@ -77,7 +72,7 @@
                <PrivateAction>
                     <TeleportAction>
                         <Position>
-                            <LanePosition laneId="-3" offset="0.5" roadId="0" s="15" >
+                            <LanePosition laneId="-2" offset="0.5" roadId="36" s="26" >
                                 <Orientation type="relative" h="0" p="0" r="0" />
                             </LanePosition>
                         </Position>
@@ -109,66 +104,40 @@
                                </LongitudinalAction>
                             </PrivateAction>
                         </Action>
-                        <Action name="walk_route">
-                            <PrivateAction>
-                                <RoutingAction>
-                                    <FollowTrajectoryAction>
-                                        <Trajectory closed="false" name="ped_traj">
-                                            <ParameterDeclarations/>
-                                            <Shape>
-                                                <Polyline>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="0.0" roadId="3" s="106" >
-                                                                <Orientation type="relative" h="0" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="-0.5" roadId="3" s="110" >
-                                                                <Orientation type="relative" h="0" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="-0.5" roadId="3" s="115" >
-                                                                <Orientation type="relative" h="0" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="0.5" roadId="1" s="0" >
-                                                                <Orientation type="relative" h="0" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="0.5" roadId="1" s="0" >
-                                                                <Orientation type="relative" h="0" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                                    <Vertex time="0">
-                                                        <Position>
-                                                            <LanePosition laneId="-3" offset="0.0" roadId="1" s="0" >
-                                                                <Orientation type="relative" h="3.14" p="0" r="0" />
-                                                            </LanePosition>
-                                                        </Position>
-                                                    </Vertex>
-                                               </Polyline>
-                                            </Shape>
-                                        </Trajectory>
-                                        <TimeReference>
-                                            <None/>
-                                        </TimeReference>
-                                        <TrajectoryFollowingMode followingMode="follow"/>
-                                    </FollowTrajectoryAction>
-                                </RoutingAction>
-                            </PrivateAction>
+                        <Action name="bike_route">
+                            <Private entityRef="">
+                                <PrivateAction>
+                                    <RoutingAction>
+                                        <AssignRouteAction>
+                                            <CatalogReference catalogName="RoutesAtExample3" entryName="Gerhart-Hauptmann"/>
+                                        </AssignRouteAction>
+                                    </RoutingAction>
+                                </PrivateAction>
+                                <PrivateAction>
+                                    <TeleportAction>
+                                        <Position>
+                                            <RoutePosition>
+                                            <RouteRef>
+                                                <CatalogReference catalogName="RoutesAtExample3" entryName="Gerhart-Hauptmann"/>
+                                            </RouteRef>
+                                            <InRoutePosition>
+                                                <FromLaneCoordinates pathS="30" laneId="1"/>
+                                            </InRoutePosition>
+                                            </RoutePosition>
+                                        </Position>
+                                    </TeleportAction>
+                                </PrivateAction>
+                                <PrivateAction>
+                                    <LongitudinalAction>
+                                        <SpeedAction>
+                                            <SpeedActionDynamics dynamicsShape="step" value="0.0" dynamicsDimension="time" />
+                                            <SpeedActionTarget>
+                                            <AbsoluteTargetSpeed value="$HostSpeed"/>
+                                            </SpeedActionTarget>
+                                        </SpeedAction>
+                                    </LongitudinalAction>
+                                </PrivateAction>
+                                </Private>
                         </Action>
                         <StartTrigger>
                             <ConditionGroup>
@@ -185,7 +154,7 @@
                             </ConditionGroup>
                         </StartTrigger>
                     </Event>
-                    <Event maximumExecutionCount="1" name="ped_collide_event" priority="overwrite">
+                   <Event maximumExecutionCount="1" name="ped_collide_event" priority="overwrite">
                         <Action name="fall_action">
                             <PrivateAction>
                                 <TeleportAction>
@@ -226,43 +195,8 @@
                             </ConditionGroup>
                         </StartTrigger>
                     </Event>
-                    <Event maximumExecutionCount="1" name="ped_raise_event" priority="overwrite">
-                        <Action name="raise_action">
-                            <PrivateAction>
-                                <TeleportAction>
-                                    <Position>
-                                        <RelativeObjectPosition entityRef="pedestrian_adult" dx="0" dy="0" dz="0.1" >
-                                            <Orientation type="relative" r="-1.57" h="0" p="0" />
-                                        </RelativeObjectPosition>
-                                    </Position>
-                                </TeleportAction>
-                            </PrivateAction>
-                        </Action>
-                        <StartTrigger>
-                            <ConditionGroup>
-                                <Condition conditionEdge="rising" delay="0.8" name="ped_raise_condition">
-                                    <ByValueCondition>
-                                        <StoryboardElementStateCondition
-                                            storyboardElementType="action"
-                                            storyboardElementRef="be_still_action"
-                                            state="endTransition"
-                                        />
-                                    </ByValueCondition>
-                                </Condition>
-                            </ConditionGroup>
-                        </StartTrigger>
-                    </Event>
                 </Maneuver>
             </ManeuverGroup>
-            <StartTrigger>
-               <ConditionGroup>
-                  <Condition name="ActStartCondition" delay="0" conditionEdge="none">
-                     <ByValueCondition>
-                        <SimulationTimeCondition value="0" rule="greaterThan"/>
-                     </ByValueCondition>
-                  </Condition>
-               </ConditionGroup>
-            </StartTrigger>
          </Act>
       </Story>
       <StopTrigger>
@@ -271,12 +205,12 @@
                 <ByValueCondition>
                   <StoryboardElementStateCondition
                       storyboardElementType="action"
-                      storyboardElementRef="raise_action"
+                      storyboardElementRef="be_still_action"
                       state="completeState"
                   />
                 </ByValueCondition>
             </Condition>
          </ConditionGroup>
-      </StopTrigger>
+      </StopTrigger> 
    </Storyboard>
 </OpenSCENARIO>
