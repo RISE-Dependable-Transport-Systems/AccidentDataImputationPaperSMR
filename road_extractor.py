@@ -30,7 +30,7 @@ def main():
     if args.remove:
         ids_to_remove = list(args.remove)
         print("Id's of interest: ", ids_to_remove)
-        mark_ids(ids_to_remove, root)
+        #mark_ids(ids_to_remove, root)
     else:
         roads_list = list(args.street)
         print("Roads of interest: ", roads_list)
