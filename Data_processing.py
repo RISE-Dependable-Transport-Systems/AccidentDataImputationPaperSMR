@@ -3,7 +3,7 @@ import pandas as pd
 
 sheets = ["Accident", "Participant", "Occupant", "Safety System"]
 
-dataframe = pd.read_excel("./IGLAD_data_for_PCM_Example_cases.xlsx", sheet_name=sheets, header=2)
+dataframe = pd.read_excel("../Modified_IGLAD_data_for_PCM_Example_cases.xlsx", sheet_name=sheets, header=0)
 
 os.makedirs("./Processed_excel", exist_ok=True)
 os.makedirs("./Processed_csv", exist_ok=True)

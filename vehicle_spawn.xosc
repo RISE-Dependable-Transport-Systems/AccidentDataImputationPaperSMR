@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSCENARIO>
+   <FileHeader revMajor="1"
+               revMinor="0"
+               date="2023-11-01T12:00:00"
+               description="Car vs. Bicycle Collision at Intersection"
+               author="esmini-team"/>
+   <ParameterDeclarations>
+      <ParameterDeclaration name="HostVehicle" parameterType="string" value="car_white"/>
+   </ParameterDeclarations>
+   <CatalogLocations>
+      <RouteCatalog>
+         <Directory path="../xosc/Catalogs/Routes"/>
+      </RouteCatalog>
+      <VehicleCatalog>
+         <Directory path="../xosc/Catalogs/Vehicles"/>
+      </VehicleCatalog>
+      <PedestrianCatalog>
+         <Directory path="../xosc/Catalogs/Pedestrians"/>
+      </PedestrianCatalog>
+   </CatalogLocations>
+   <RoadNetwork>
+      <LogicFile filepath="../xodr/output.xodr"/>
+   </RoadNetwork>
+   <Entities>
+       <ScenarioObject name="Ego">
+           <CatalogReference catalogName="VehicleCatalog" entryName="$HostVehicle"/>
+       </ScenarioObject>
+       <ScenarioObject name="pedestrian_adult">
+           <CatalogReference catalogName="VehicleCatalog" entryName="bicycle"/>
+       </ScenarioObject>
+    </Entities>
+   <Storyboard>
+      <Init>
+         <Actions>
+            <Private entityRef="Ego">
+               <PrivateAction>
+                  <TeleportAction>
+                     <Position>
+                        <RoutePosition>
+                           <RouteRef>
+                              <CatalogReference catalogName="RoutesAtExample3" entryName="Strehlener"/>
+                           </RouteRef>
+                           <InRoutePosition>
+                              <FromLaneCoordinates pathS="562.539" laneId="-1"/>
+                           </InRoutePosition>
+                        </RoutePosition>
+                     </Position>
+                  </TeleportAction>
+               </PrivateAction>
+            </Private>
+            <Private entityRef="pedestrian_adult">
+               <PrivateAction>
+                    <TeleportAction>
+                        <Position>
+                          <RoutePosition>
+                            <RouteRef>
+                                <CatalogReference catalogName="RoutesAtExample3" entryName="Gerhart-Hauptmann"/>
+                            </RouteRef>
+                            <InRoutePosition>
+                                <FromLaneCoordinates pathS="0" laneId="-2"/>
+                            </InRoutePosition>
+                          </RoutePosition>
+                        </Position>
+                    </TeleportAction>
+               </PrivateAction>
+            </Private>
+         </Actions>
+      </Init>
+   </Storyboard>
+</OpenSCENARIO>

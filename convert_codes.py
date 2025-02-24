@@ -1,5 +1,6 @@
 import os
 import pandas as pd
+from descriptions import description_dict
 
 sheets = ["Accident", "Participant", "Occupant", "Safety System"]
 
@@ -37,6 +38,7 @@ for sheet in dataframe.values():
                 # Apply mapping for other columns
                 sheet[key] = sheet[key].map(code_dict[key]).fillna(sheet[key])
 
+    sheet.rename(columns=description_dict, inplace=True)
 # save
 with pd.ExcelWriter("../Modified_IGLAD_data_for_PCM_Example_cases.xlsx", engine="openpyxl") as writer:
     for sheet_name, df in dataframe.items():
