@@ -5,6 +5,8 @@ import argparse
 import xml.etree.ElementTree as ET
 import os
 from datetime import datetime
+from pandasai import SmartDataframe
+from langchain_ollama import OllamaLLM
 
 """
 From the docs:
@@ -20,10 +22,10 @@ We recommend adhering to the following configurations when utilizing the DeepSee
 """
 
 
-def load_routes(file_path):
-    tree = ET.parse(file_path)
-    root = tree.getroot()
-    return ET.tostring(root, encoding='utf-8').decode('utf-8')
+#def load_routes(file_path):
+#    tree = ET.parse(file_path)
+#    root = tree.getroot()
+#    return ET.tostring(root, encoding='utf-8').decode('utf-8')
 
 def load_data(caseID):
     return (pd.read_csv(f"./{caseID}/{caseID}_Accident.csv"), pd.read_csv(f"./{caseID}/{caseID}_Occupant.csv"), pd.read_csv(f"./{caseID}/{caseID}_Participant.csv"), pd.read_csv(f"./{caseID}/{caseID}_Safety_System.csv"))
@@ -55,30 +57,40 @@ def prompt_llm(model: str, caseID: str, prompt: str | None = None, loop: int = 1
 
     #csv_textA, csv_textB, csv_textC, csv_textD = load_data(caseID)
     #routes = load_routes("./RoutesAtExample3.xosc")
+    accident_data = pd.read_excel(f"./{caseID}/21DE0030.xlsx")
+
+    llm = OllamaLLM(model=model, temperature=0.5)
+    df = SmartDataframe(accident_data, config={"llm":llm})
 
     if prompt is None:
-        prompt =  f"""
+        prompt = f"""
+    *Role*
+    You are an expert in accident data analysis.
 
+    *Task*
+    Analyze the accident dataset provided in the data section and determine the missing values, street names. Your analysis should involve identifying which variables are most relevant to calculating these values and quantifying the contribution of each.
 
-            ### Task:
-            given x data, try to estimate y datapoint
+    *Output Requirements*
+    Determined values: Include the determined output for the missing value
+    Variables List: A list of the variables used in the analysis.
+    Weights: For each variable, assign a weight that represents its relative contribution to determining the missing value
+    Rationale: A concise, one-sentence explanation justifying the assigned weights.
+    Please ensure your response is clear, well-structured, and adheres to the format outlined above.
 
         """
-
     pprint.pp(f"""
         Running model: {model} with prompt: {prompt}
     """)
 
     for i in range(loop):
-        response = generate(
-            model=model,
-            prompt= prompt)
+        #response = generate(
+#            model=model,
+#            prompt= prompt)
 
-        print(response)
-        response = response['response']
+        response = df.chat(prompt)
 
-        print(response)
-        save_response(response, model, i)
+        print(response.to_string())
+        save_response(response.to_string(), model, i)
 
 def handle_arguments():
 

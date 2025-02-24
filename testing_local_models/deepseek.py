@@ -14,10 +14,10 @@ We recommend adhering to the following configurations when utilizing the DeepSee
 
 """
 
-csv_fileA = pd.read_csv("./Processed_csv/20IN0027_Accident.csv")
-csv_fileB = pd.read_csv("./Processed_csv/20IN0027_Occupant.csv")
-csv_fileC = pd.read_csv("./Processed_csv/20IN0027_Participant.csv")
-csv_fileD = pd.read_csv("./Processed_csv/20IN0027_Safety_System.csv")
+csv_fileA = pd.read_csv("../Processed_csv/first_case/20IN0027_Accident.csv")
+csv_fileB = pd.read_csv("../Processed_csv/first_case/20IN0027_Occupant.csv")
+csv_fileC = pd.read_csv("../Processed_csv/first_case/20IN0027_Participant.csv")
+csv_fileD = pd.read_csv("../Processed_csv/first_case/20IN0027_Safety_System.csv")
 
 csv_textA = csv_fileA.to_string(index=False)
 csv_textB = csv_fileB.to_string(index=False)
