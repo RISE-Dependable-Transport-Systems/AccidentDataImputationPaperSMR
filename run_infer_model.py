@@ -5,8 +5,7 @@ import argparse
 import xml.etree.ElementTree as ET
 import os
 from datetime import datetime
-from pandasai import SmartDataframe
-from langchain_ollama import OllamaLLM
+from typing import Optional
 
 """
 From the docs:
@@ -22,10 +21,10 @@ We recommend adhering to the following configurations when utilizing the DeepSee
 """
 
 
-#def load_routes(file_path):
-#    tree = ET.parse(file_path)
-#    root = tree.getroot()
-#    return ET.tostring(root, encoding='utf-8').decode('utf-8')
+def load_routes(file_path):
+    tree = ET.parse(file_path)
+    root = tree.getroot()
+    return ET.tostring(root, encoding='utf-8').decode('utf-8')
 
 def load_data(caseID):
     return (pd.read_csv(f"./{caseID}/{caseID}_Accident.csv"), pd.read_csv(f"./{caseID}/{caseID}_Occupant.csv"), pd.read_csv(f"./{caseID}/{caseID}_Participant.csv"), pd.read_csv(f"./{caseID}/{caseID}_Safety_System.csv"))
@@ -44,53 +43,65 @@ def load_data(caseID):
     '''
 
 
-def save_response(llm_response, model: str, loop_count: int):
+def save_response(prompt, llm_response, model: str, loop_count: int):
     mode  = "w" if not os.path.exists(file_name) else "a"
 
     with open(file_name, mode) as f:
+        f.write(f"Prompt: {prompt}\n")
         f.write(f"Response {loop_count}:\n")
         f.write(llm_response)
         f.write("\n")
 
 
-def prompt_llm(model: str, caseID: str, prompt: str | None = None, loop: int = 1):
+def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
 
     #csv_textA, csv_textB, csv_textC, csv_textD = load_data(caseID)
     #routes = load_routes("./RoutesAtExample3.xosc")
-    accident_data = pd.read_excel(f"./{caseID}/21DE0030.xlsx")
 
-    llm = OllamaLLM(model=model, temperature=0.5)
-    df = SmartDataframe(accident_data, config={"llm":llm})
-
+    accident = pd.read_csv(f"./Processed_csv/{caseID}_Accident.csv")
+    participant = pd.read_csv(f"./Processed_csv/{caseID}_Participant.csv")
+    missing_value = "vehicle make"
+    id_variable = "Participant number"
     if prompt is None:
-        prompt = f"""
+        prompt =  f"""
+    
     *Role*
     You are an expert in accident data analysis.
 
     *Task*
-    Analyze the accident dataset provided in the data section and determine the missing values, street names. Your analysis should involve identifying which variables are most relevant to calculating these values and quantifying the contribution of each.
+    Analyze the accident dataset provided and determine the missing {missing_value}.
+    Your analysis should involve:
+    - Identifying which variables are most relevant to estimating the missing value.
+    - Quantifying the contribution of each relevant variable.
+
+    *Data*
+    Participant data:
+    {participant.to_json()}
 
     *Output Requirements*
-    Determined values: Include the determined output for the missing value
-    Variables List: A list of the variables used in the analysis.
-    Weights: For each variable, assign a weight that represents its relative contribution to determining the missing value
-    Rationale: A concise, one-sentence explanation justifying the assigned weights.
-    Please ensure your response is clear, well-structured, and adheres to the format outlined above.
+    Use the {id_variable} value as the unique identifier for each determined case.
+    Determined Value(s): Provide the most likely {missing_value} for each missing entry. If uncertain, give a ranked list with probabilities.
+    Variables Used: List the key variables used for the estimation.
+    Weights: Assign a weight (0-1) to each variable representing its relative contribution.
+    Rationale: Briefly justify the assigned weights with clear reasoning.
+    Ensure your response is well-structured, clear, and follows the format above.
 
         """
+
     pprint.pp(f"""
         Running model: {model} with prompt: {prompt}
     """)
 
     for i in range(loop):
-        #response = generate(
-#            model=model,
-#            prompt= prompt)
+        response = generate(
+            model=model,
+            prompt= prompt)
 
-        response = df.chat(prompt)
+        print(response)
+        response = response['response']
 
-        print(response.to_string())
-        save_response(response.to_string(), model, i)
+        print(response)
+        save_response(prompt, response, model, i)
 
 def handle_arguments():
 
@@ -98,7 +109,7 @@ def handle_arguments():
 
     parser.add_argument("-m", "--model", type=str, help="Model to use. Refer to Ollama docs to see which models are available", required=True)
     parser.add_argument("-p", "--prompt", type=str, help="Can be used to replace the default prompt defined inside the script.", required=False)
-    parser.add_argument("-d", "--data", type=str, help="Defines the caseID to be provided for the LLM", required=True)
+    parser.add_argument("-d", "--data", type=str, help="Defines the caseID to be provided for the LLM", required=False)
     parser.add_argument("-l", "--loop", type=int, help="Defines the number of times the LLM should be run", required=False, default=1)
 
     return parser.parse_args()

@@ -10,14 +10,14 @@ os.makedirs("./Processed_csv", exist_ok=True)
 
 first_sheet_df = next(iter(dataframe.values())) 
 
-unique_Ids = first_sheet_df['CASENR'].unique().tolist()
+unique_Ids = first_sheet_df['Case number'].unique().tolist()
 
 print(unique_Ids)
 for id in unique_Ids:
     new_dataframe = {}
     
     for sheet, df in dataframe.items():
-        new_dataframe[sheet] = df[df["CASENR"] == id]
+        new_dataframe[sheet] = df[df["Case number"] == id]
 
     output_excel_file = f"./Processed_excel/{id}.xlsx"
     with pd.ExcelWriter(output_excel_file) as writer:
