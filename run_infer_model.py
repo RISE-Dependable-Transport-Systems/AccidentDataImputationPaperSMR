@@ -1,4 +1,4 @@
-from ollama import generate 
+from ollama import generate
 import pandas as pd
 import pprint
 import argparse
@@ -7,6 +7,7 @@ import os
 from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel
+import json
 
 """
 From the docs:
@@ -44,23 +45,36 @@ def load_data(caseID):
     '''
 
 
-def save_response(prompt, llm_response, model: str, loop_count: int):
+def save_response(prompt, llm_response: str, model: str, loop_count: int, caseID: str):
     mode  = "w" if not os.path.exists(file_name) else "a"
 
-    with open(file_name, mode) as f:
-        f.write(f"Prompt: {prompt}\n")
-        f.write(f"Response {loop_count}:\n")
-        f.write(llm_response)
-        f.write("\n")
+    path = f"../llm_output/{caseID}/{time_str}" # Save data outside of the repo
+
+    if not os.path.exists(path):
+        os.makedirs(path)
+
+    if not os.path.exists(f"{path}/prompt"):
+        with open(f"{path}/prompt", mode) as f:
+            f.write(f"{prompt}\n")
+
+    try:
+        response_json = json.loads(llm_response)
+        with open(f"{path}/response_{loop_count}.json", "w") as f:
+            json.dump(response_json, f)
+    except:
+        with open(f"{path}/response_{loop_count}", "w") as f:
+            f.write(llm_response)
+
 
 class UsedVariablesAndWeights(BaseModel):
-    used_variable: str
     concise_explanation: str
+    used_variable: str
     weight: float
 
 
 class Output(BaseModel):
     determined_value: str
+    confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
 
@@ -71,11 +85,13 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
 
     accident = pd.read_csv(f"./Processed_csv/{caseID}_Accident.csv")
     participant = pd.read_csv(f"./Processed_csv/{caseID}_Participant.csv")
+    safety = pd.read_csv(f"./Processed_csv/{caseID}_Safety_System.csv")
+    occupant = pd.read_csv(f"./Processed_csv/{caseID}_Occupant.csv")
     missing_value = "vehicle make"
     id_variable = "Participant number"
     if prompt is None:
         prompt =  f"""
-    
+
     *Role*
     You are an expert in accident data analysis.
 
@@ -89,13 +105,12 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     Participant data:
     {participant.to_json()}
 
-    *Output Requirements*
-    Use the {id_variable} value as the unique identifier for each determined case.
-    Determined Value(s): Provide the most likely {missing_value} for each missing entry. If uncertain, give a ranked list with probabilities.
-    Variables Used: List the key variables used for the estimation.
-    Weights: Assign a weight (0-1) to each variable representing its relative contribution.
-    Rationale: Briefly justify the assigned weights with clear reasoning.
-    Ensure your response is well-structured, clear, and follows the format above.
+    *Structured Output Requirements*
+    determined_value: Provide the most likely value for the missing value in the {missing_value} column.
+    confidence: specify a confidence percentage in the determined_value imputation
+    used_variable: denote the variable from the provided data used for the imputation, ensure this value is just related to one variable.
+    weight: Assign a weight (0-1) for the used_variable representing its relative contribution in the imputation of the determined_value. All weights should add up to 1
+    concise_explanation: Briefly justify the assigned weight with clear reasoning.
 
         """
 
@@ -113,7 +128,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
         response = response['response']
 
         print(response)
-        save_response(prompt, response, model, i)
+        save_response(prompt, response, model, i, caseID)
 
 def handle_arguments():
 
@@ -129,5 +144,6 @@ def handle_arguments():
 arguments = handle_arguments()
 
 now = datetime.now()
-file_name = f"{arguments.model}-{now.strftime('%d%m%Y%H:%M:%S')}"
+time_str =  now.strftime('%d%m%Y%H:%M:%S')
+file_name = f"{arguments.model}-{time_str}"
 prompt_llm(arguments.model, arguments.data, arguments.prompt, arguments.loop)
