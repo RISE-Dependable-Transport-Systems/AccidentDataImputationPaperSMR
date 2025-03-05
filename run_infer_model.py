@@ -1,4 +1,4 @@
-from ollama import generate
+from ollama import generate 
 import pandas as pd
 import pprint
 import argparse
@@ -6,6 +6,7 @@ import xml.etree.ElementTree as ET
 import os
 from datetime import datetime
 from typing import Optional
+from pydantic import BaseModel
 
 """
 From the docs:
@@ -52,6 +53,16 @@ def save_response(prompt, llm_response, model: str, loop_count: int):
         f.write(llm_response)
         f.write("\n")
 
+class UsedVariablesAndWeights(BaseModel):
+    used_variable: str
+    concise_explanation: str
+    weight: float
+
+
+class Output(BaseModel):
+    determined_value: str
+    variables_and_weights: list[UsedVariablesAndWeights]
+
 
 def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
 
@@ -95,8 +106,9 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     for i in range(loop):
         response = generate(
             model=model,
-            prompt= prompt)
-
+            prompt= prompt,
+            format=Output.model_json_schema()
+        )
         print(response)
         response = response['response']
 
