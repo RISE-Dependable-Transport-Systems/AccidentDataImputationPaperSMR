@@ -78,17 +78,29 @@ class Output(BaseModel):
     variables_and_weights: list[UsedVariablesAndWeights]
 
 
-def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
+def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, loop: int = 1):
 
     #csv_textA, csv_textB, csv_textC, csv_textD = load_data(caseID)
     #routes = load_routes("./RoutesAtExample3.xosc")
 
-    accident = pd.read_csv(f"./Processed_csv/{caseID}_Accident.csv")
-    participant = pd.read_csv(f"./Processed_csv/{caseID}_Participant.csv")
-    safety = pd.read_csv(f"./Processed_csv/{caseID}_Safety_System.csv")
-    occupant = pd.read_csv(f"./Processed_csv/{caseID}_Occupant.csv")
-    missing_value = "vehicle make"
+    accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv")
+    participant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv")
+    safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM.csv")
+    occupant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT.csv")
+    missing_value = var
     id_variable = "Participant number"
+    categories = {}
+    include_category = ""
+
+    if missing_value == "Vehicle make" or missing_value == "Road type":
+        codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
+        if missing_value == "Vehicle make":
+            categories = codes["VEHMAKE Description"]
+        elif missing_value == "Road type":
+            categories = codes["ROADTYPE Description"]
+        include_category = f"- When inferring the value for this variable, select from this list: {categories.to_json()}"
+
+
     if prompt is None:
         prompt =  f"""
 
@@ -100,6 +112,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
     - Quantifying the contribution of each relevant variable.
+    {include_category}
 
     *Data*
     Participant data:
@@ -136,8 +149,9 @@ def handle_arguments():
 
     parser.add_argument("-m", "--model", type=str, help="Model to use. Refer to Ollama docs to see which models are available", required=True)
     parser.add_argument("-p", "--prompt", type=str, help="Can be used to replace the default prompt defined inside the script.", required=False)
-    parser.add_argument("-d", "--data", type=str, help="Defines the caseID to be provided for the LLM", required=False)
+    parser.add_argument("-c", "--case", type=str, help="Defines the caseID to be provided for the LLM", required=False)
     parser.add_argument("-l", "--loop", type=int, help="Defines the number of times the LLM should be run", required=False, default=1)
+    parser.add_argument("-v", "--var", type=str, help="Defines the variable for the LLM to impute", required=True)
 
     return parser.parse_args()
 
@@ -146,4 +160,4 @@ arguments = handle_arguments()
 now = datetime.now()
 time_str =  now.strftime('%d%m%Y%H:%M:%S')
 file_name = f"{arguments.model}-{time_str}"
-prompt_llm(arguments.model, arguments.data, arguments.prompt, arguments.loop)
+prompt_llm(arguments.model, arguments.case, arguments.var, arguments.prompt, arguments.loop)
