@@ -21,7 +21,10 @@ def select_casenrs(casenrs):
 
 # Start process 10 times in sequence to run model with casenr as flag.
 
-def cleanup_dataset(col_name: str):
+def filter_complete_casenumbers(col_name: str):
+    """
+    Extract all case numbers from the dataset where the variable of interest exists
+    """
     xls = pd.ExcelFile("/dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx")
 
     casenrs = []
@@ -38,6 +41,27 @@ def cleanup_dataset(col_name: str):
 
     return casenrs
 
+def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
+    """
+    Replace the values for the variable of interest to represent
+    an empty field.  
+    """
+    for caseID in caseNrs:
+        csv_dfs = {}
+        csv_dfs.update("ACCIDENT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv"))
+        csv_dfs.update("PARTICIPANT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"))
+        csv_dfs.update("SAFETYSYSTEM", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv"))
+        csv_dfs.update("OCCUPANT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT_OG.csv"))
+
+        for filename, csv in csv_dfs.items():
+            if col_name in csv.columns:
+                csv[col_name] = pd.NA
+
+            for filtered_df in csv.items():
+                output_csv_file = f"./Processed_csv/{caseID}_{filename}.csv"
+                filtered_df.to_csv(output_csv_file, index=False)
+                print(f"CSV file saved: {output_csv_file}")
+        
 
 
 def main():
@@ -46,7 +70,7 @@ def main():
 
     var_to_impute = arguments.variable
 
-    casenrs = cleanup_dataset(var_to_impute)
+    casenrs = filter_complete_casenumbers(var_to_impute)
 
     random_case_nrs = select_casenrs(casenrs)
 
