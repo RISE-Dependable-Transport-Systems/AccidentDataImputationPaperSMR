@@ -47,20 +47,20 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
     an empty field.  
     """
     for caseID in caseNrs:
-        csv_dfs = {}
-        csv_dfs.update("ACCIDENT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv"))
-        csv_dfs.update("PARTICIPANT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"))
-        csv_dfs.update("SAFETYSYSTEM", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv"))
-        csv_dfs.update("OCCUPANT", pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT_OG.csv"))
+        csv_dfs = {
+        "ACCIDENT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv"),
+        "PARTICIPANT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"),
+        "SAFETYSYSTEM": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv"),
+        "OCCUPANT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT_OG.csv"),
+        }
 
         for filename, csv in csv_dfs.items():
             if col_name in csv.columns:
                 csv[col_name] = pd.NA
 
-            for filtered_df in csv.items():
-                output_csv_file = f"./Processed_csv/{caseID}_{filename}.csv"
-                filtered_df.to_csv(output_csv_file, index=False)
-                print(f"CSV file saved: {output_csv_file}")
+            output_csv_file = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_{filename}.csv"
+            csv.to_csv(output_csv_file, index=False)
+            print(f"CSV file saved: {output_csv_file}")
         
 
 
@@ -73,6 +73,8 @@ def main():
     casenrs = filter_complete_casenumbers(var_to_impute)
 
     random_case_nrs = select_casenrs(casenrs)
+
+    replace_variable_of_interest(var_to_impute, random_case_nrs)
 
     print(random_case_nrs)
 
