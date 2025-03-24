@@ -40,12 +40,12 @@ class Output(BaseModel):
 
 def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
 
-    case_ids = pd.read_excel(f"../dataSSD/iGLAD/2023/Case_IDs.xlsx")
+    case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx")
     case_ids = case_ids.squeeze()
     print(len(case_ids))
-    for index, case in enumerate(case_ids):
+    for case in enumerate(case_ids):
         try:
-            accident = pd.read_csv(f"../dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv")
+            accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID.to_string()}_ACCIDENT_OG.csv")
         
             if prompt is None:
                 prompt =  f"""
@@ -84,7 +84,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
             response = response['response']
 
             print(response)
-            save_response(prompt, response, model, index, caseID)
+            save_response(prompt, response, caseID)
         except FileNotFoundError:
             print(f"Case file for '{case}' not found.")
         except Exception as e:
