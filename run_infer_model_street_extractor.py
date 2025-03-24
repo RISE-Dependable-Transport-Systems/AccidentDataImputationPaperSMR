@@ -40,12 +40,12 @@ class Output(BaseModel):
 
 def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
 
-    case_ids = pd.read_excel(f"./Case_IDs.xlsx")
+    case_ids = pd.read_excel(f"../dataSSD/iGLAD/2023/Case_IDs.xlsx")
     case_ids = case_ids.squeeze()
     print(len(case_ids))
     for index, case in enumerate(case_ids):
         try:
-            accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv")
+            accident = pd.read_csv(f"../dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv")
         
             if prompt is None:
                 prompt =  f"""
@@ -54,10 +54,10 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
             You are an expert in accident data analysis.
 
             *Task*
-            Analyze the accident dataset provided and for each case, determine whether the variable accident description contains any street names.
+            Analyze the accident dataset provided and for each case (idendified by CASENR), determine whether the variable accident description contains any street names.
             Your analysis should involve:
             - Identify which cases have an unknown value for either GPSLAT or GPSLONG.
-            - Determine if street names exist in the accident description and if so, extract them.
+            - Determine if street names exist in the accident description (ACCDESC) and if so, extract them.
             - Ensure the extracted street names are actually streets and not directions or road descriptions.
 
             *Data*
