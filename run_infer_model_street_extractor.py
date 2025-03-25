@@ -43,7 +43,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx")
     case_ids = case_ids.squeeze()
     print(len(case_ids))
-    for case in enumerate(case_ids):
+    for case in case_ids:
         try:
             accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID.to_string()}_ACCIDENT_OG.csv")
         
@@ -56,7 +56,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
             *Task*
             Analyze the accident dataset provided and for each case (idendified by CASENR), determine whether the variable accident description contains any street names.
             Your analysis should involve:
-            - Identify which cases have an unknown value for either GPSLAT or GPSLONG.
+            - Identify which cases have an unknown value ('99999' or 'unknown') for GPSLAT.
             - Determine if street names exist in the accident description (ACCDESC) and if so, extract them.
             - Ensure the extracted street names are actually streets and not directions or road descriptions.
 
@@ -66,7 +66,8 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
 
             *Structured Output Requirements*
             Street names: Provide a list of street names extracted from the accident description.
-            Confidence: Provide a value representing how likely it is that the extracted names are actual street names.
+            Confidence: Provide a value representing how likely it is that the extracted names are actual street names, alernatively
+            a value representing the confidence that there are no street names (all results must have a confidence value).
             Case number: Provide the case number where the streets were extracted from.
             GPS unknown: True if either GPS variable is unknown, false if not.
                 """
