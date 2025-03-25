@@ -45,7 +45,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     print(len(case_ids))
     for case in case_ids:
         try:
-            accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID.to_string()}_ACCIDENT_OG.csv")
+            accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{case}_ACCIDENT_OG.csv")
         
             if prompt is None:
                 prompt =  f"""
