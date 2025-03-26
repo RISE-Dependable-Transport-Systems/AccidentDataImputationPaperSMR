@@ -1,10 +1,11 @@
 import os
 import json
 
-base_path = "/llm_output_GPS"
+base_path = "../../llm_output_GPS"
 
 results = {"GPS avaliable": 0,
            "Road names w/o GPS": 0,
+           "Case road names": {"":[]},
            "Road names w GPS": 0,
            "Total count": 0,
            "Total confidence": 0.0}
@@ -38,10 +39,11 @@ for case_name in os.listdir(base_path):
             results["Total confidence"] += response_data["confidence"]
             if response_data["street_names"] and response_data["GPS_unknown"] == True:
                 results["Road names w/o GPS"] += 1
+                results["Case road names"][response_data["case_number"]] = response_data["street_names"]
             elif response_data["street_names"] and response_data["GPS_unknown"] == False:
                 results["Road names w GPS"] += 1
             if response_data["GPS_unknown"] == False:
-                results["GPS avaliable"] += 1      
+                results["GPS avaliable"] += 1    
 
     else:
         print(f"response.json not found in {latest_subdir}")

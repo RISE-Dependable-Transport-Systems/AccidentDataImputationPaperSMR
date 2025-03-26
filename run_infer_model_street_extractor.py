@@ -40,15 +40,13 @@ class Output(BaseModel):
 
 def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int = 1):
 
-    case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx")
+    case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx", header=None)
     case_ids = case_ids.squeeze()
-    print(len(case_ids))
     for case in case_ids:
         try:
             accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{case}_ACCIDENT_OG.csv")
         
-            if prompt is None:
-                prompt =  f"""
+            prompt =  f"""
 
             *Role*
             You are an expert in accident data analysis.
@@ -62,7 +60,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
 
             *Data*
             Accident data:
-            {accident.to_json()}
+            {accident.to_json(orient='records')}
 
             *Structured Output Requirements*
             Street names: Provide a list of street names extracted from the accident description.
@@ -85,7 +83,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
             response = response['response']
 
             print(response)
-            save_response(prompt, response, caseID)
+            save_response(prompt, response, case)
         except FileNotFoundError:
             print(f"Case file for '{case}' not found.")
         except Exception as e:
