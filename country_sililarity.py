@@ -11,6 +11,7 @@ import matplotlib.pyplot as plt
 DATA_PATH = "/dataSSD/iGLAD/2023/Processed_csv_unconverted/"
 MAX_PARTICIPANTS = 5
 
+
 def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
     all_case_rows = []
     case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx", header=None)
@@ -78,19 +79,13 @@ def preprocess_wide_case_data(df):
                            "Participant type", "Vehicle make", "ACCTYPEA", "ACCTYPEB", "Primary collision - opponent"
                        ])]
 
-    numeric_cols = [col for col in df.columns if col not in text_cols + categorical_cols + ["CASENR", "num_participants"] and df[col].dtype != object]
+    numeric_cols = [col for col in df.columns if col not in text_cols + categorical_cols + ["CASENR", "num_participants"]
+                    and pd.api.types.is_numeric_dtype(df[col])]
 
-    # Ensure text is string
-    df[text_cols] = df[text_cols].astype(str)
-
-    for col in numeric_cols:
-        df[col] = df[col].fillna(0)
-
-    for col in categorical_cols:
-        df[col] = df[col].fillna("not_applicable")
-
-    for col in text_cols:
-        df[col] = df[col].fillna("not_applicable")
+    # Fill and cast
+    df[text_cols] = df[text_cols].fillna("not_applicable").astype(str)
+    df[categorical_cols] = df[categorical_cols].fillna("not_applicable").astype(str)
+    df[numeric_cols] = df[numeric_cols].fillna(0)
 
     # TF-IDF
     tfidf_vectors = []
@@ -122,7 +117,7 @@ def compute_case_similarity_matrix(df):
 
 
 def country_similarity_summary(sim_matrix, df_proc):
-    df_proc["Country"] = df_proc["COUNTRY"]  # align for summary
+    df_proc["Country"] = df_proc["COUNTRY"]
     results = []
     for country in df_proc["Country"].unique():
         idxs = df_proc[df_proc["Country"] == country].index
