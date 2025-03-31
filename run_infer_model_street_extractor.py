@@ -45,7 +45,7 @@ def prompt_llm(model: str, caseID: str, prompt: Optional[str] = None, loop: int 
     for case in case_ids:
         try:
             accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{case}_ACCIDENT_OG.csv")
-        
+#TODO: Add intersection to the prompt.        
             prompt =  f"""
 
             *Role*
