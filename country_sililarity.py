@@ -13,9 +13,9 @@ MAX_PARTICIPANTS = 5
 
 def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
     all_case_rows = []
-    accident_paths = glob(f"{data_path}*_ACCIDENT_OG.csv")
     case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx", header=None)
     case_ids = case_ids[0].astype(str).tolist()
+
     for case_ID in case_ids:
         try:
             accident = pd.read_csv(f"{data_path}{case_ID}_ACCIDENT_OG.csv")
@@ -50,8 +50,8 @@ def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
                     f"{prefix}Vehicle mass": p_row.get("VEHMASS"),
                     f"{prefix}Vehicle make": p_row.get("VEHMAKE"),
                     f"{prefix}Vehicle model": p_row.get("MODEL"),
-                    f"{prefix}Participant B of accident type": p_row.get("ACCTYPEA"),
-                    f"{prefix}Participant B of accident type": p_row.get("ACCTYPEB"),
+                    f"{prefix}ACCTYPEA": p_row.get("ACCTYPEA"),
+                    f"{prefix}ACCTYPEB": p_row.get("ACCTYPEB"),
                     f"{prefix}Primary collision - collision speed": p_row.get("COLSPEED1"),
                     f"{prefix}Primary collision - mean deceleration": p_row.get("DECEL1"),
                     f"{prefix}Primary collision - deceleration distance": p_row.get("DECDIST1"),
@@ -71,26 +71,28 @@ def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
 
 def preprocess_wide_case_data(df):
     text_cols = ["Accident description"] + [col for col in df.columns if "Vehicle model" in col]
-    categorical_cols = ["COUNRTY", "Collision type", "Accident type", "Road type", "Road surface",
+
+    categorical_cols = ["COUNTRY", "Collision type", "Accident type", "Road type", "Road surface",
                         "Road conditions", "Light conditions", "WEATHER1", "WEATHER2"] + \
                        [col for col in df.columns if any(x in col for x in [
-                           "Participant type", "Vehicle make", "Participant A of accident type", "Participant B of accident type", "Primary collision - opponent"
+                           "Participant type", "Vehicle make", "ACCTYPEA", "ACCTYPEB", "Primary collision - opponent"
                        ])]
-    numeric_cols = [col for col in df.columns if col not in text_cols + categorical_cols + ["caseID", "num_participants"] and df[col].dtype != object]
 
-    # TF-IDF for text fields
+    numeric_cols = [col for col in df.columns if col not in text_cols + categorical_cols + ["CASENR", "num_participants"] and df[col].dtype != object]
+
+    # Ensure text is string
     df[text_cols] = df[text_cols].astype(str)
 
+    # TF-IDF
     tfidf_vectors = []
-    tfidf_feature_names = []
     for col in text_cols:
         tfidf = TfidfVectorizer(max_features=50)
         vecs = tfidf.fit_transform(df[col])
         tfidf_vectors.append(vecs.toarray())
-        tfidf_feature_names.extend([f"{col}_tfidf_{i}" for i in range(vecs.shape[1])])
+
     tfidf_array = np.hstack(tfidf_vectors) if tfidf_vectors else np.empty((len(df), 0))
 
-    # Preprocess structured data
+    # One-hot + scale
     preprocessor = ColumnTransformer(
         transformers=[
             ('num', StandardScaler(), numeric_cols),
@@ -111,6 +113,7 @@ def compute_case_similarity_matrix(df):
 
 
 def country_similarity_summary(sim_matrix, df_proc):
+    df_proc["Country"] = df_proc["COUNTRY"]  # align for summary
     results = []
     for country in df_proc["Country"].unique():
         idxs = df_proc[df_proc["Country"] == country].index
@@ -126,11 +129,13 @@ def country_similarity_summary(sim_matrix, df_proc):
         })
     return pd.DataFrame(results)
 
+
 def plot_country_similarities(summary_df, sort_by="Mean Similarity"):
     summary_df_sorted = summary_df.sort_values(by=sort_by, ascending=False)
 
     plt.figure(figsize=(12, 6))
-    plt.bar(summary_df_sorted["Country"], summary_df_sorted["Mean Similarity"], yerr=summary_df_sorted["Std Similarity"], capsize=4)
+    plt.bar(summary_df_sorted["Country"], summary_df_sorted["Mean Similarity"],
+            yerr=summary_df_sorted["Std Similarity"], capsize=4)
     plt.xticks(rotation=45, ha="right")
     plt.ylabel("Mean Similarity (Cosine)")
     plt.title("Intra-Country Accident Case Similarity")
@@ -138,20 +143,26 @@ def plot_country_similarities(summary_df, sort_by="Mean Similarity"):
     plt.grid(axis='y', linestyle='--', alpha=0.6)
     plt.show()
 
+
 if __name__ == "__main__":
-    print("Flattening and loading data...")
+    print("📦 Flattening and loading data...")
     df_wide = flatten_cases()
 
-    print("Computing similarity matrix...")
+    if df_wide.empty:
+        print("❌ No valid data was loaded.")
+        exit()
+
+    print("📈 Computing similarity matrix...")
     sim_matrix, df_proc = compute_case_similarity_matrix(df_wide)
 
-    print("Summarizing similarity by country...")
+    print("📊 Summarizing similarity by country...")
     summary_df = country_similarity_summary(sim_matrix, df_proc)
 
-    print("\n📊 Similarity Summary:")
+    print("\n✅ Similarity Summary:")
     print(summary_df.sort_values("Mean Similarity", ascending=False))
-    #
-    #plot_country_similarities(summary_df)
+
+    # Uncomment to plot
+    # plot_country_similarities(summary_df)
 
     # Optional: save
     # summary_df.to_csv("country_similarity_summary.csv", index=False)
