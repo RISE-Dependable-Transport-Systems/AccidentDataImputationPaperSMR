@@ -83,6 +83,15 @@ def preprocess_wide_case_data(df):
     # Ensure text is string
     df[text_cols] = df[text_cols].astype(str)
 
+    for col in numeric_cols:
+        df[col] = df[col].fillna(0)
+
+    for col in categorical_cols:
+        df[col] = df[col].fillna("not_applicable")
+
+    for col in text_cols:
+        df[col] = df[col].fillna("not_applicable")
+
     # TF-IDF
     tfidf_vectors = []
     for col in text_cols:
@@ -145,20 +154,20 @@ def plot_country_similarities(summary_df, sort_by="Mean Similarity"):
 
 
 if __name__ == "__main__":
-    print("📦 Flattening and loading data...")
+    print("Flattening and loading data...")
     df_wide = flatten_cases()
 
     if df_wide.empty:
-        print("❌ No valid data was loaded.")
+        print("No valid data was loaded.")
         exit()
 
-    print("📈 Computing similarity matrix...")
+    print("Computing similarity matrix...")
     sim_matrix, df_proc = compute_case_similarity_matrix(df_wide)
 
-    print("📊 Summarizing similarity by country...")
+    print("Summarizing similarity by country...")
     summary_df = country_similarity_summary(sim_matrix, df_proc)
 
-    print("\n✅ Similarity Summary:")
+    print("\nSimilarity Summary:")
     print(summary_df.sort_values("Mean Similarity", ascending=False))
 
     # Uncomment to plot
