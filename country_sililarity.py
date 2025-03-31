@@ -6,6 +6,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.compose import ColumnTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 import matplotlib.pyplot as plt
+from sklearn.manifold import TSNE
+from sklearn.decomposition import PCA
+import seaborn as sns
+
 
 # Parameters
 DATA_PATH = "/dataSSD/iGLAD/2023/Processed_csv_unconverted/"
@@ -147,6 +151,32 @@ def plot_country_similarities(summary_df, sort_by="Mean Similarity"):
     plt.grid(axis='y', linestyle='--', alpha=0.6)
     plt.show()
 
+def save_case_cluster_plot(X, df_proc, method="tsne", filename="case_clusters.png"):
+    # Reduce dimensions
+    if method == "tsne":
+        reducer = TSNE(n_components=2, perplexity=30, random_state=42, init='random')
+    elif method == "pca":
+        reducer = PCA(n_components=2, random_state=42)
+    else:
+        raise ValueError("Unsupported method. Use 'tsne' or 'pca'.")
+
+    print(f"🔍 Reducing to 2D with {method.upper()}...")
+    X_2d = reducer.fit_transform(X)
+
+    # Plot
+    df_plot = pd.DataFrame(X_2d, columns=["Dim1", "Dim2"])
+    df_plot["Country"] = df_proc["COUNTRY"]
+
+    plt.figure(figsize=(10, 8))
+    sns.scatterplot(data=df_plot, x="Dim1", y="Dim2", hue="Country", palette="tab10", alpha=0.8)
+    plt.title(f"Case Clusters by Country ({method.upper()})")
+    plt.legend(bbox_to_anchor=(1.05, 1), loc='upper left')
+    plt.tight_layout()
+    plt.savefig(filename, dpi=300)
+    plt.close()
+    print(f"📸 Saved cluster plot as {filename}")
+
+
 
 if __name__ == "__main__":
     print("Flattening and loading data...")
@@ -166,6 +196,7 @@ if __name__ == "__main__":
     print(summary_df.sort_values("Mean Similarity", ascending=False))
 
     # Uncomment to plot
+    save_case_cluster_plot(X=sim_matrix, df_proc=df_proc, method="tsne", filename="case_clusters_tsne.png")
     # plot_country_similarities(summary_df)
 
     # Optional: save
