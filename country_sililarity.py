@@ -8,14 +8,14 @@ from sklearn.metrics.pairwise import cosine_similarity
 import matplotlib.pyplot as plt
 
 # Parameters
-DATA_PATH = "/dataSSD/iGLAD/2023/Processed_csv/"
+DATA_PATH = "/dataSSD/iGLAD/2023/Processed_csv_unconverted/"
 MAX_PARTICIPANTS = 5
 
 def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
     all_case_rows = []
     accident_paths = glob(f"{data_path}*_ACCIDENT_OG.csv")
     case_ids = pd.read_excel(f"/dataSSD/iGLAD/2023/Case_IDs.xlsx", header=None)
-
+    case_ids = case_ids[0].astype(str).tolist()
     for case_ID in case_ids:
         try:
             accident = pd.read_csv(f"{data_path}{case_ID}_ACCIDENT_OG.csv")
@@ -26,18 +26,19 @@ def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
 
             accident_row = accident.iloc[0]
             row = {
-                "caseID": case_ID,
-                "Country": accident_row.get("Country"),
-                "Accident description": accident_row.get("Accident description"),
-                "GPS latitude": accident_row.get("GPS latitude"),
-                "GPS longitude": accident_row.get("GPS longitude"),
-                "Collision type": accident_row.get("Collision type"),
-                "Accident type": accident_row.get("Accident type"),
-                "Road type": accident_row.get("Road type"),
-                "Road surface": accident_row.get("Road surface"),
-                "Road condition": accident_row.get("Road condition"),
-                "Light condition": accident_row.get("Light condition"),
-                "Weather 1&2": accident_row.get("Weather 1&2"),
+                "CASENR": case_ID,
+                "COUNTRY": accident_row.get("COUNTRY"),
+                "Accident description": accident_row.get("ACCDESC"),
+                "GPS latitude": accident_row.get("GPSLAT"),
+                "GPS longitude": accident_row.get("GPSLONG"),
+                "Collision type": accident_row.get("COLLTYPE"),
+                "Accident type": accident_row.get("ACCTYPE"),
+                "Road type": accident_row.get("ROADTYPE"),
+                "Road surface": accident_row.get("ROADSURF"),
+                "Road conditions": accident_row.get("ROADCOND"),
+                "Light conditions": accident_row.get("LIGHTCON"),
+                "WEATHER1": accident_row.get("WEATHER1"),
+                "WEATHER2": accident_row.get("WEATHER2"),
             }
 
             for i, (_, p_row) in enumerate(participant.iterrows()):
@@ -45,18 +46,18 @@ def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
                     break
                 prefix = f"P{i+1}_"
                 row.update({
-                    f"{prefix}Participant type": p_row.get("Participant type"),
-                    f"{prefix}Vehicle mass": p_row.get("Vehicle mass"),
-                    f"{prefix}Vehicle make": p_row.get("Vehicle make"),
-                    f"{prefix}Vehicle model": p_row.get("Vehicle model"),
-                    f"{prefix}ACCTYPEA": p_row.get("ACCTYPEA"),
-                    f"{prefix}ACCTYPEB": p_row.get("ACCTYPEB"),
-                    f"{prefix}collision_speed": p_row.get("Primary collision - collision speed"),
-                    f"{prefix}mean_decel": p_row.get("Primary collision - mean deceleration"),
-                    f"{prefix}decel_distance": p_row.get("Primary collision - deceleration distance"),
-                    f"{prefix}driving_speed": p_row.get("Primary collision - driving speed"),
-                    f"{prefix}opponent": p_row.get("Primary collision - opponent"),
-                    f"{prefix}participant_number": p_row.get("Participant number"),
+                    f"{prefix}Participant type": p_row.get("PARTTYPE"),
+                    f"{prefix}Vehicle mass": p_row.get("VEHMASS"),
+                    f"{prefix}Vehicle make": p_row.get("VEHMAKE"),
+                    f"{prefix}Vehicle model": p_row.get("MODEL"),
+                    f"{prefix}Participant B of accident type": p_row.get("ACCTYPEA"),
+                    f"{prefix}Participant B of accident type": p_row.get("ACCTYPEB"),
+                    f"{prefix}Primary collision - collision speed": p_row.get("COLSPEED1"),
+                    f"{prefix}Primary collision - mean deceleration": p_row.get("DECEL1"),
+                    f"{prefix}Primary collision - deceleration distance": p_row.get("DECDIST1"),
+                    f"{prefix}Primary collision - driving speed": p_row.get("INISPEED1"),
+                    f"{prefix}Primary collision - opponent": p_row.get("OPPON1"),
+                    f"{prefix}Participant number": p_row.get("PARTNR"),
                 })
 
             row["num_participants"] = len(participant)
@@ -70,14 +71,16 @@ def flatten_cases(data_path=DATA_PATH, max_participants=MAX_PARTICIPANTS):
 
 def preprocess_wide_case_data(df):
     text_cols = ["Accident description"] + [col for col in df.columns if "Vehicle model" in col]
-    categorical_cols = ["Country", "Collision type", "Accident type", "Road type", "Road surface",
-                        "Road condition", "Light condition", "Weather 1&2"] + \
+    categorical_cols = ["COUNRTY", "Collision type", "Accident type", "Road type", "Road surface",
+                        "Road conditions", "Light conditions", "WEATHER1", "WEATHER2"] + \
                        [col for col in df.columns if any(x in col for x in [
-                           "Participant type", "Vehicle make", "ACCTYPEA", "ACCTYPEB", "opponent"
+                           "Participant type", "Vehicle make", "Participant A of accident type", "Participant B of accident type", "Primary collision - opponent"
                        ])]
     numeric_cols = [col for col in df.columns if col not in text_cols + categorical_cols + ["caseID", "num_participants"] and df[col].dtype != object]
 
     # TF-IDF for text fields
+    df[text_cols] = df[text_cols].astype(str)
+
     tfidf_vectors = []
     tfidf_feature_names = []
     for col in text_cols:
@@ -91,7 +94,7 @@ def preprocess_wide_case_data(df):
     preprocessor = ColumnTransformer(
         transformers=[
             ('num', StandardScaler(), numeric_cols),
-            ('cat', OneHotEncoder(handle_unknown='ignore', sparse=False), categorical_cols),
+            ('cat', OneHotEncoder(handle_unknown='ignore', sparse_output=False), categorical_cols),
         ],
         remainder='drop'
     )
