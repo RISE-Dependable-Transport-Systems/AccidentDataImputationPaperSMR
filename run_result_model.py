@@ -46,7 +46,7 @@ def filter_complete_casenumbers(col_name: str):
             for country, sample_size in country_dict.items():
                 # Get all cases mathcing with the specific country
                 temp_df = df[df["Country"] == country]
-                selected_cases = random.sample(temp_df["Country"].tolist(), sample_size)
+                selected_cases = random.sample(temp_df["Case number"].tolist(), sample_size)
                 country_case_sample_dict.extend({country: selected_cases})
                  
 
