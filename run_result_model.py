@@ -14,10 +14,15 @@ import argparse
 
 # Get case numbers from dataset where wanted missing value EXISTS
 # Then we save to somewhere and remove the value to impute from the randomly selected 10
-
-# Randomly select 10 values from list
-def select_casenrs(casenrs):
-    return random.sample(casenrs, 10)
+country_dict = {"United States": 6,
+                "Germany": 4,
+                "China": 4,
+                "India":2,
+                "Czech Republic": 2,
+                "South Korea": 1,
+                "Italy": 1,
+                "France": 1,
+                "Austria": 1}
 
 # Start process 10 times in sequence to run model with casenr as flag.
 
@@ -27,7 +32,7 @@ def filter_complete_casenumbers(col_name: str):
     """
     xls = pd.ExcelFile("/dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx")
 
-    casenrs = []
+    country_case_sample_dict = {}
 
     for sheet_name in xls.sheet_names:
         df = xls.parse(sheet_name)
@@ -35,11 +40,17 @@ def filter_complete_casenumbers(col_name: str):
 
             df[col_name] = df[col_name].astype(str).str.lower()
 
+            # First filter cases so our value to impute is there
             df = df[df[col_name] != "unknown"]
             df = df[df[col_name] != "not applicable"]
-            casenrs.extend(df["Case number"].tolist())
+            for country, sample_size in country_dict.items():
+                # Get all cases mathcing with the specific country
+                temp_df = df[df["Country"] == country]
+                selected_cases = random.sample(temp_df["Country"].tolist(), sample_size)
+                country_case_sample_dict.extend({country: selected_cases})
+                 
 
-    return casenrs
+    return country_case_sample_dict 
 
 def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
     """
@@ -70,17 +81,15 @@ def main():
 
     var_to_impute = arguments.variable
 
-    casenrs = filter_complete_casenumbers(var_to_impute)
+    country_case_sample_dict = filter_complete_casenumbers(var_to_impute)
 
-    random_case_nrs = select_casenrs(casenrs)
+    for cases in country_case_sample_dict.values():
+        replace_variable_of_interest(var_to_impute, cases)
 
-    replace_variable_of_interest(var_to_impute, random_case_nrs)
-
-    print(random_case_nrs)
-
-    for casenr in random_case_nrs:
-        os.system(f"python run_infer_model.py -l 2 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
-
+        for casenr in cases:
+            os.system(f"python run_infer_model.py -l 20 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
+    
+    print(f"Selected cases: {country_case_sample_dict}")
 
 def handle_arguments():
 
