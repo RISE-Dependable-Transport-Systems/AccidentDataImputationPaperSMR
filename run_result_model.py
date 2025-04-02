@@ -63,7 +63,7 @@ def filter_complete_casenumbers(col_name: str):
             # First filter cases so our value to impute is there
             df = df[df[col_name] != "unknown"]
             df = df[df[col_name] != "not applicable"]
-            
+
             country_dict = {}
             if col_name == "Road type":
                 country_dict = country_dict_RT
@@ -74,9 +74,9 @@ def filter_complete_casenumbers(col_name: str):
 
             for country, sample_size in country_dict.items():
                 # Get all cases mathcing with the specific country
-                temp_df = df[df["Country"] == country]
+                temp_df = df[df["COUNTRY"] == country]
                 selected_cases = random.sample(temp_df["Case number"].tolist(), sample_size)
-                country_case_sample_dict.extend({country: selected_cases})
+                country_case_sample_dict[country] = selected_cases
                  
 
     return country_case_sample_dict 
