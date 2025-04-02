@@ -14,35 +14,35 @@ import argparse
 
 # Get case numbers from dataset where wanted missing value EXISTS
 # Then we save to somewhere and remove the value to impute from the randomly selected 10
-country_dict_norm = {"United States": 6,
-                "Germany": 4,
-                "China": 4,
-                "India":2,
-                "Czech Republic": 2,
-                "South Korea": 1,
-                "Italy": 1,
-                "France": 1,
-                "Austria": 1}
+country_dict_norm = {"US": 6,
+                "DE": 4,
+                "CN": 4,
+                "IN":2,
+                "CZ": 2,
+                "KR": 1,
+                "IT": 1,
+                "FR": 1,
+                "AT": 1}
 
-country_dict_RT = {"United States": 0,
-                "Germany": 6,
-                "China": 6,
-                "India":3,
-                "Czech Republic": 3,
-                "South Korea": 1,
-                "Italy": 1,
-                "France": 1,
-                "Austria": 1}
+country_dict_RT = {"US": 0,
+                "DE": 6,
+                "CN": 6,
+                "IN":3,
+                "CZ": 3,
+                "KR": 1,
+                "IT": 1,
+                "FR": 1,
+                "AT": 1}
 
-country_dict_GPS = {"United States": 0,
-                "Germany": 6,
-                "China": 6,
-                "India":4,
-                "Czech Republic": 4,
-                "South Korea": 2,
-                "Italy": 0,
-                "France": 0,
-                "Austria": 0}
+country_dict_GPS = {"US": 0,
+                "DE": 6,
+                "CN": 6,
+                "IN":4,
+                "CZ": 4,
+                "KR": 2,
+                "IT": 0,
+                "FR": 0,
+                "AT": 0}
 
 # Start process 10 times in sequence to run model with casenr as flag.
 
@@ -57,6 +57,8 @@ def filter_complete_casenumbers(col_name: str):
     for sheet_name in xls.sheet_names:
         df = xls.parse(sheet_name)
         if col_name in df.columns:
+
+            print(df.columns)
 
             df[col_name] = df[col_name].astype(str).str.lower()
 
@@ -74,17 +76,19 @@ def filter_complete_casenumbers(col_name: str):
 
             for country, sample_size in country_dict.items():
                 # Get all cases mathcing with the specific country
-                temp_df = df[df["COUNTRY"] == country]
-                selected_cases = random.sample(temp_df["Case number"].tolist(), sample_size)
+                cases = []
+                for index, case_number in df["Case number"].items():
+                    if case_number[2:4] == country:
+                        cases.append(case_number)
+                selected_cases = random.sample(cases, sample_size)
                 country_case_sample_dict[country] = selected_cases
-                 
 
-    return country_case_sample_dict 
+    return country_case_sample_dict
 
 def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
     """
     Replace the values for the variable of interest to represent
-    an empty field.  
+    an empty field.
     """
     for caseID in caseNrs:
         csv_dfs = {
@@ -98,12 +102,12 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
             if col_name in csv.columns:
                 csv[col_name] = pd.NA
                 if col_name == "GPS latitude":
-                    csv["GPS longitude"] == pd.NA
+                    csv["GPS longitude"] = pd.NA
 
             output_csv_file = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_{filename}.csv"
             csv.to_csv(output_csv_file, index=False)
             print(f"CSV file saved: {output_csv_file}")
-        
+
 
 
 def main():
@@ -119,7 +123,7 @@ def main():
 
         for casenr in cases:
             os.system(f"python run_infer_model.py -l 20 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
-    
+
     print(f"Selected cases: {country_case_sample_dict}")
 
 def handle_arguments():
