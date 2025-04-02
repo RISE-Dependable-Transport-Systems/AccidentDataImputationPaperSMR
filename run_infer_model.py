@@ -72,14 +72,14 @@ class UsedVariablesAndWeights(BaseModel):
     weight: float
 
 class Output(BaseModel):
-    determined_value: float 
+    determined_value: float
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
 
 class OutputGPS(BaseModel):
-    determined_value_1: float 
-    determined_value_2: float 
+    determined_value_1: float
+    determined_value_2: float
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
@@ -104,7 +104,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         missing_value_2 = "GPS longitude"
         determined_value_1 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value} column."
         determined_value_2 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value_2} column."
-    
+
     categories = {}
     include_category = ""
 
@@ -112,7 +112,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         if missing_value == "Vehicle make":
             clean_codes = codes.dropna(subset=["VEHMAKE Code", "VEHMAKE Description"])
-            categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
+            categories = dict(zip(clean_codes["VEHMAKE Code"], clean_codes["VEHMAKE Description"]))
         elif missing_value == "Road type":
             clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
             categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
@@ -155,7 +155,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     for i in range(loop):
         if var == "GPS longitude" or var == "GPS latitude":
-            output_format = OutputGPS.model_json_schema() 
+            output_format = OutputGPS.model_json_schema()
         else:
             output_format = Output.model_json_schema()
         response = generate(
