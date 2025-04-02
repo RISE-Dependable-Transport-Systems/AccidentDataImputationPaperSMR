@@ -133,6 +133,9 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     {include_category}
 
     *Data*
+    Accident data:
+    {accident.to_json()}
+    
     Participant data:
     {participant.to_json()}
 
