@@ -134,10 +134,10 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     *Data*
     Accident data:
-    {accident.to_json()}
-    
+    {accident.to_json(orient='records')}
+
     Participant data:
-    {participant.to_json()}
+    {participant.to_json(orient='records')}
 
     *Structured Output Requirements*
     {determined_value_1}

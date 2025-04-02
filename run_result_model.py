@@ -97,6 +97,8 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
         for filename, csv in csv_dfs.items():
             if col_name in csv.columns:
                 csv[col_name] = pd.NA
+                if col_name == "GPS latitude":
+                    csv["GPS longitude"] == pd.NA
 
             output_csv_file = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_{filename}.csv"
             csv.to_csv(output_csv_file, index=False)
