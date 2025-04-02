@@ -71,11 +71,18 @@ class UsedVariablesAndWeights(BaseModel):
     used_variable: str
     weight: float
 
-
 class Output(BaseModel):
-    determined_value: str
+    determined_value: float 
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
+
+
+class OutputGPS(BaseModel):
+    determined_value_1: float 
+    determined_value_2: float 
+    confidence: float
+    variables_and_weights: list[UsedVariablesAndWeights]
+
 
 
 def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, loop: int = 1):
@@ -88,18 +95,29 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM.csv")
     occupant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT.csv")
     missing_value = var
-    id_variable = "Participant number"
+    determined_value_1 = f"determined_value: Provide the most likely value for the missing value in the {missing_value} column."
+    determined_value_2 = ""
+    conjunction = ""
+    missing_value_2 = ""
+    if var == "GPS latitude":
+        conjunction = "and"
+        missing_value_2 = "GPS longitude"
+        determined_value_1 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value} column."
+        determined_value_2 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value_2} column."
+    
     categories = {}
     include_category = ""
 
     if missing_value == "Vehicle make" or missing_value == "Road type":
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         if missing_value == "Vehicle make":
-            categories = codes["VEHMAKE Description"]
+            clean_codes = codes.dropna(subset=["VEHMAKE Code", "VEHMAKE Description"])
+            categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
         elif missing_value == "Road type":
-            categories = codes["ROADTYPE Description"]
-        include_category = f"- When inferring the value for this variable, select from this list: {categories.to_json()}"
-
+            clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
+            categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
+        include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
+        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the missing value in the {missing_value} column."
 
     if prompt is None:
         prompt =  f"""
@@ -108,7 +126,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     You are an expert in accident data analysis.
 
     *Task*
-    Analyze the accident dataset provided and determine the missing {missing_value}.
+    Analyze the accident dataset provided and determine the missing {missing_value} {conjunction} {missing_value_2}.
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
     - Quantifying the contribution of each relevant variable.
@@ -119,7 +137,8 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     {participant.to_json()}
 
     *Structured Output Requirements*
-    determined_value: Provide the most likely value for the missing value in the {missing_value} column.
+    {determined_value_1}
+    {determined_value_2}
     confidence: specify a confidence percentage in the determined_value imputation
     used_variable: denote the variable from the provided data used for the imputation, ensure this value is just related to one variable.
     weight: Assign a weight (0-1) for the used_variable representing its relative contribution in the imputation of the determined_value. All weights should add up to 1
@@ -132,10 +151,14 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     """)
 
     for i in range(loop):
+        if var == "GPS longitude" or var == "GPS latitude":
+            output_format = OutputGPS.model_json_schema() 
+        else:
+            output_format = Output.model_json_schema()
         response = generate(
             model=model,
             prompt= prompt,
-            format=Output.model_json_schema()
+            format=output_format
         )
         print(response)
         response = response['response']

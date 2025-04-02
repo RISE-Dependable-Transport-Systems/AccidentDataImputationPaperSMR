@@ -14,7 +14,7 @@ import argparse
 
 # Get case numbers from dataset where wanted missing value EXISTS
 # Then we save to somewhere and remove the value to impute from the randomly selected 10
-country_dict = {"United States": 6,
+country_dict_norm = {"United States": 6,
                 "Germany": 4,
                 "China": 4,
                 "India":2,
@@ -23,6 +23,26 @@ country_dict = {"United States": 6,
                 "Italy": 1,
                 "France": 1,
                 "Austria": 1}
+
+country_dict_RT = {"United States": 0,
+                "Germany": 6,
+                "China": 6,
+                "India":3,
+                "Czech Republic": 3,
+                "South Korea": 1,
+                "Italy": 1,
+                "France": 1,
+                "Austria": 1}
+
+country_dict_GPS = {"United States": 0,
+                "Germany": 6,
+                "China": 6,
+                "India":4,
+                "Czech Republic": 4,
+                "South Korea": 2,
+                "Italy": 0,
+                "France": 0,
+                "Austria": 0}
 
 # Start process 10 times in sequence to run model with casenr as flag.
 
@@ -43,6 +63,15 @@ def filter_complete_casenumbers(col_name: str):
             # First filter cases so our value to impute is there
             df = df[df[col_name] != "unknown"]
             df = df[df[col_name] != "not applicable"]
+            
+            country_dict = {}
+            if col_name == "Road type":
+                country_dict = country_dict_RT
+            elif col_name == "GPS latitude" or col_name == "GPS longitude":
+                country_dict = country_dict_GPS
+            else:
+                country_dict = country_dict_norm
+
             for country, sample_size in country_dict.items():
                 # Get all cases mathcing with the specific country
                 temp_df = df[df["Country"] == country]
