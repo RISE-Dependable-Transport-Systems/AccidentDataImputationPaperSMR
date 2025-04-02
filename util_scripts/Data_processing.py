@@ -3,7 +3,7 @@ import pandas as pd
 
 sheets = ["ACCIDENT", "PARTICIPANT", "OCCUPANT", "SAFETYSYSTEM"]
 
-dataframe = pd.read_excel("./IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx", sheet_name=sheets, header=0)
+dataframe = pd.read_excel("/dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx", sheet_name=sheets, header=0)
 
 os.makedirs("/dataSSD/iGLAD/2023/Processed_excel", exist_ok=True)
 os.makedirs("/dataSSD/iGLAD/2023/Processed_csv", exist_ok=True)

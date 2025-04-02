@@ -2,10 +2,10 @@ import os
 import pandas as pd
 from descriptions import description_dict
 
-sheets = ["Accident", "Participant", "Occupant", "Safety System"]
+sheets = ["ACCIDENT", "PARTICIPANT", "OCCUPANT", "SAFETYSYSTEM"]
 
-dataframe = pd.read_excel("../IGLAD_data_for_PCM_Example_cases.xlsx", sheet_name=sheets, header=2, dtype=str)
-codes = pd.read_excel("./Codes.xlsx", dtype=str)
+dataframe = pd.read_excel("/dataSSD/iGLAD/2023/IGLAD_MERGEDDATA_2023-2023_wanted_sheets.xlsx", sheet_name=sheets, header=0, dtype=str)
+codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx", dtype=str)
 code_dict = {}
 
 for code in codes.columns:
@@ -20,7 +20,7 @@ for sheet in dataframe.values():
     if "COUNTRY" in sheet.columns and "ACCTYPE" in sheet.columns:
         matching_countries = sheet["COUNTRY"].isin(codes["LHTCC"])
 
-        if "ACCTYPELEFT" in code_dict:  
+        if "ACCTYPELEFT" in code_dict:
             sheet.loc[matching_countries, "ACCTYPE"] = sheet.loc[matching_countries, "ACCTYPE"].map(code_dict["ACCTYPELEFT"])
 
 
@@ -29,7 +29,7 @@ for sheet in dataframe.values():
             if key == "ACCTYPE":
                 # exclude rows already processed
                 already_processed_rows = sheet["COUNTRY"].isin(codes["LHTCC"])
-                unmapped_rows = ~already_processed_rows 
+                unmapped_rows = ~already_processed_rows
                 # Map only the remaining rows
                 sheet.loc[unmapped_rows, key] = sheet.loc[unmapped_rows, key].map(code_dict[key]).fillna(
                     sheet.loc[unmapped_rows, key]
@@ -40,6 +40,6 @@ for sheet in dataframe.values():
 
     sheet.rename(columns=description_dict, inplace=True)
 # save
-with pd.ExcelWriter("../Modified_IGLAD_data_for_PCM_Example_cases.xlsx", engine="openpyxl") as writer:
+with pd.ExcelWriter("/dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx", engine="openpyxl") as writer:
     for sheet_name, df in dataframe.items():
         df.to_excel(writer, sheet_name=sheet_name, index=False)
