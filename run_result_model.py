@@ -164,7 +164,7 @@ def main():
         for casenr in cases:
             os.system(f"python run_infer_model.py -l 1 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
 
-    with open(log_path, "w") as f:
+    with open(var_to_impute + log_path, "w") as f:
         json.dump(new_log, f, indent=2)
         print(f"\nReplacement log saved to: {log_path}")
         print(f"Selected cases: {country_case_sample_dict}")

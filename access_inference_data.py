@@ -77,20 +77,20 @@ for case_id in os.listdir(base_path):
                     v: row[v].values[0] if v in row.columns and not row[v].isna().values[0] else None
                     for v in variable
                 }
-            elif case_variable in accident_df.columns:
+            elif variable in accident_df.columns:
                 row = accident_df[accident_df["Case number"] == case_id]
-                original_value = row[case_variable].values[0] if not row.empty else None
-            elif case_variable in participant_df.columns:
+                original_value = row[variable].values[0] if not row.empty else None
+            elif variable in participant_df.columns:
                 row = participant_df[
                     (participant_df["Case number"] == case_id) &
                     (participant_df["Participant number"] == participant_number)
                 ]
-                original_value = row[case_variable].values[0] if not row.empty else None
+                original_value = row[variable].values[0] if not row.empty else None
             else:
                 original_value = None
 
             response_data["original_value"] = original_value
-            response_data["variable"] = case_variable
+            response_data["variable"] = variable
             merged_responses.append(response_data)
 
         # Save merged file
