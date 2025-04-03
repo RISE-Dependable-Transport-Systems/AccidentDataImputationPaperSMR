@@ -138,6 +138,7 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
                 participant_number = row.get("Participant number", None)
                 case_log["participant"] = participant_number
                 print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
+                replacement_log[caseID] = case_log
                 break  # Only one replacement per case
 
         # Save updated participant file
@@ -145,7 +146,6 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
         participant_df.to_csv(output_path, index=False)
         print(f"Updated PARTICIPANT CSV saved: {output_path}")
 
-        replacement_log[caseID] = case_log
 
     # Save replacement log
     with open(log_path, "w") as f:
