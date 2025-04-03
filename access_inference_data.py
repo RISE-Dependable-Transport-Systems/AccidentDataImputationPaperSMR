@@ -31,19 +31,21 @@ with open(REPLACEMENT_LOG_PATH, "r") as f:
 BASE_ROOT = "../"
 
 # Go through each base directory
-for base_dir in BASE_DIR_TO_VARIABLE:
-    base_path = os.path.join(BASE_ROOT, base_dir)
-    if not os.path.isdir(base_path):
+#for base_dir in BASE_DIR_TO_VARIABLE:
+base_dir = "ROADTYPE"
+base_path = os.path.join(BASE_ROOT, base_dir)
+#if not os.path.isdir(base_path):
+ #   continue
+
+variable = BASE_DIR_TO_VARIABLE[base_dir]
+
+for case_id in os.listdir(base_path):
+    case_path = os.path.join(base_path, case_id)
+    if not os.path.isdir(case_path):
         continue
 
-    variable = BASE_DIR_TO_VARIABLE[base_dir]
-
-    for case_id in os.listdir(base_path):
-        case_path = os.path.join(base_path, case_id)
-        if not os.path.isdir(case_path):
-            continue
-
-        # Get participant and variable from replacement log
+    # Get participant and variable from replacement log
+    if base_dir != "ROADTYPE" and base_dir != "GPS_LONG_LAT":
         if case_id not in replacement_log:
             print(f"Skipping {case_id}: not found in replacement_log.json")
             continue
@@ -56,44 +58,44 @@ for base_dir in BASE_DIR_TO_VARIABLE:
             print(f"Skipping {case_id}: incomplete info in replacement_log.json")
             continue
 
-        for subfolder in os.listdir(case_path):
-            subfolder_path = os.path.join(case_path, subfolder)
-            if not os.path.isdir(subfolder_path):
-                continue
+    for subfolder in os.listdir(case_path):
+        subfolder_path = os.path.join(case_path, subfolder)
+        if not os.path.isdir(subfolder_path):
+            continue
 
-            response_files = sorted(glob(os.path.join(subfolder_path, "response_*.json")))
-            merged_responses = []
+        response_files = sorted(glob(os.path.join(subfolder_path, "response_*.json")))
+        merged_responses = []
 
-            for response_file in response_files:
-                with open(response_file, "r") as f:
-                    response_data = json.load(f)
+        for response_file in response_files:
+            with open(response_file, "r") as f:
+                response_data = json.load(f)
 
-                # Determine original_value
-                if isinstance(variable, list):  # GPS_LONG_LAT
-                    row = accident_df[accident_df["Case number"] == case_id]
-                    original_value = {
-                        v: row[v].values[0] if v in row.columns and not row[v].isna().values[0] else None
-                        for v in variable
-                    }
-                elif case_variable in accident_df.columns:
-                    row = accident_df[accident_df["Case number"] == case_id]
-                    original_value = row[case_variable].values[0] if not row.empty else None
-                elif case_variable in participant_df.columns:
-                    row = participant_df[
-                        (participant_df["Case number"] == case_id) &
-                        (participant_df["Participant number"] == participant_number)
-                    ]
-                    original_value = row[case_variable].values[0] if not row.empty else None
-                else:
-                    original_value = None
+            # Determine original_value
+            if isinstance(variable, list):  # GPS_LONG_LAT
+                row = accident_df[accident_df["Case number"] == case_id]
+                original_value = {
+                    v: row[v].values[0] if v in row.columns and not row[v].isna().values[0] else None
+                    for v in variable
+                }
+            elif case_variable in accident_df.columns:
+                row = accident_df[accident_df["Case number"] == case_id]
+                original_value = row[case_variable].values[0] if not row.empty else None
+            elif case_variable in participant_df.columns:
+                row = participant_df[
+                    (participant_df["Case number"] == case_id) &
+                    (participant_df["Participant number"] == participant_number)
+                ]
+                original_value = row[case_variable].values[0] if not row.empty else None
+            else:
+                original_value = None
 
-                response_data["original_value"] = original_value
-                response_data["variable"] = case_variable
-                merged_responses.append(response_data)
+            response_data["original_value"] = original_value
+            response_data["variable"] = case_variable
+            merged_responses.append(response_data)
 
-            # Save merged file
-            output_path = os.path.join(subfolder_path, "all_responses.json")
-            with open(output_path, "w") as f:
-                json.dump(merged_responses, f, indent=2)
+        # Save merged file
+        output_path = os.path.join(subfolder_path, "all_responses.json")
+        with open(output_path, "w") as f:
+            json.dump(merged_responses, f, indent=2)
 
-            print(f"Merged {len(response_files)} responses to: {output_path}")
+        print(f"Merged {len(response_files)} responses to: {output_path}")
