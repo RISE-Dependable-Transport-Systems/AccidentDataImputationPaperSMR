@@ -46,6 +46,7 @@ country_dict_GPS = {"US": 0,
                 "FR": 0,
                 "AT": 0}
 
+log_path="replacement_log.json"
 # Start process 10 times in sequence to run model with casenr as flag.
 
 def filter_complete_casenumbers(col_name: str):
@@ -87,7 +88,7 @@ def filter_complete_casenumbers(col_name: str):
 
     return country_case_sample_dict
 
-def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="replacement_log.json"):
+def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
     """
     Replace the variable value with pd.NA:
     - In ACCIDENT table: replace entire column (or specific logic if needed).
@@ -136,8 +137,8 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
                     participant_df.at[idx, col_name] = pd.NA
                     participant_number = row.get("Participant number", None)
                     case_log["participant"] = participant_number
-                    print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
                     replacement_log[caseID] = case_log
+                    print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
                     break  # Only one replacement per case
 
         # Save updated participant file
@@ -145,13 +146,8 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
         participant_df.to_csv(output_path, index=False)
         print(f"Updated PARTICIPANT CSV saved: {output_path}")
 
+    return replacement_log
 
-    # Save replacement log
-    with open(log_path, "a") as f:
-        print(replacement_log)
-        exit()
-        json.dump(replacement_log, f, indent=2)
-        print(f"\nReplacement log saved to: {log_path}")
 
 def main():
 
@@ -161,13 +157,17 @@ def main():
 
     country_case_sample_dict = filter_complete_casenumbers(var_to_impute)
 
+    new_log = {}
     for cases in country_case_sample_dict.values():
-        replace_variable_of_interest(var_to_impute, cases)
-
+        new_log.update(replace_variable_of_interest(var_to_impute, cases))
+        
         for casenr in cases:
             os.system(f"python run_infer_model.py -l 1 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
 
-    print(f"Selected cases: {country_case_sample_dict}")
+    with open(log_path, "w") as f:
+        json.dump(new_log, f, indent=2)
+        print(f"\nReplacement log saved to: {log_path}")
+        print(f"Selected cases: {country_case_sample_dict}")
 
 def handle_arguments():
 
