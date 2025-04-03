@@ -2,6 +2,8 @@ import random
 import pandas as pd
 import os
 import argparse
+import json
+
 
 
 # Import the data
@@ -85,30 +87,70 @@ def filter_complete_casenumbers(col_name: str):
 
     return country_case_sample_dict
 
-def replace_variable_of_interest(col_name: str, caseNrs: list[str]):
+def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="replacement_log.json"):
     """
-    Replace the values for the variable of interest to represent
-    an empty field.
+    Replace the variable value with pd.NA:
+    - In ACCIDENT table: replace entire column (or specific logic if needed).
+    - In PARTICIPANT table: replace for first participant with non-'unknown' value.
+    
+    Logs which variable/participant was changed (only for PARTICIPANT table).
     """
+    replacement_log = {}
+
     for caseID in caseNrs:
-        csv_dfs = {
-        "ACCIDENT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv"),
-        "PARTICIPANT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"),
-        "SAFETYSYSTEM": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv"),
-        "OCCUPANT": pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT_OG.csv"),
-        }
+        case_log = {"variable": col_name}
 
-        for filename, csv in csv_dfs.items():
-            if col_name in csv.columns:
-                csv[col_name] = pd.NA
-                if col_name == "GPS latitude":
-                    csv["GPS longitude"] = pd.NA
+        # === ACCIDENT table ===
+        accident_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT_OG.csv"
+        accident_df = None
 
-            output_csv_file = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_{filename}.csv"
-            csv.to_csv(output_csv_file, index=False)
-            print(f"CSV file saved: {output_csv_file}")
+        if os.path.exists(accident_path):
+            accident_df = pd.read_csv(accident_path)
 
+            if col_name in accident_df.columns:
+                accident_df[col_name] = pd.NA
+                print(f"Replaced '{col_name}' in ACCIDENT table for case {caseID}")
 
+                # GPS special case
+                if col_name == "GPS latitude" and "GPS longitude" in accident_df.columns:
+                    accident_df["GPS longitude"] = pd.NA
+                    print(f"Also nulled 'GPS longitude' for case {caseID}")
+
+                # Save updated accident file
+                output_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv"
+                accident_df.to_csv(output_path, index=False)
+                print(f"Updated ACCIDENT CSV saved: {output_path}")
+
+        # === PARTICIPANT table ===
+        participant_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"
+        if not os.path.exists(participant_path):
+            continue
+
+        participant_df = pd.read_csv(participant_path)
+
+        if col_name not in participant_df.columns:
+            continue
+
+        for idx, row in participant_df.iterrows():
+            value = str(row[col_name]).strip().lower()
+            if value != "unknown":
+                participant_df.at[idx, col_name] = pd.NA
+                participant_number = row.get("Participant number", None)
+                case_log["participant"] = participant_number
+                print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
+                break  # Only one replacement per case
+
+        # Save updated participant file
+        output_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv"
+        participant_df.to_csv(output_path, index=False)
+        print(f"Updated PARTICIPANT CSV saved: {output_path}")
+
+        replacement_log[caseID] = case_log
+
+    # Save replacement log
+    with open(log_path, "w") as f:
+        json.dump(replacement_log, f, indent=2)
+        print(f"\nReplacement log saved to: {log_path}")
 
 def main():
 
