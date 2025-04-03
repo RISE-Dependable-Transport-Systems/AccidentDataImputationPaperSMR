@@ -147,7 +147,7 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
 
 
     # Save replacement log
-    with open(log_path, "w") as f:
+    with open(log_path, "a") as f:
         json.dump(replacement_log, f, indent=2)
         print(f"\nReplacement log saved to: {log_path}")
 
@@ -163,7 +163,7 @@ def main():
         replace_variable_of_interest(var_to_impute, cases)
 
         for casenr in cases:
-            os.system(f"python run_infer_model.py -l 20 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
+            os.system(f"python run_infer_model.py -l 1 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
 
     print(f"Selected cases: {country_case_sample_dict}")
 
