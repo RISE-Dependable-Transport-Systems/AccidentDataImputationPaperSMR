@@ -2,6 +2,17 @@ import os
 import json
 import pandas as pd
 from glob import glob
+import numpy as np
+
+def convert_numpy_types(obj):
+    if isinstance(obj, (np.integer, np.int64)):
+        return int(obj)
+    elif isinstance(obj, (np.floating, np.float64)):
+        return float(obj)
+    elif pd.isna(obj):
+        return None
+    return obj
+
 
 # Constants
 EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MERGEDDATA_2023-2023_wanted_sheets.xlsx"
@@ -108,6 +119,6 @@ for case_id in os.listdir(base_path):
         # Save merged file
         output_path = os.path.join(subfolder_path, "all_responses.json")
         with open(output_path, "w") as f:
-            json.dump(merged_responses, f, indent=2)
+            json.dump(merged_responses, f, indent=2, default=convert_numpy_types)
 
         print(f"Merged {len(response_files)} responses to: {output_path}")
