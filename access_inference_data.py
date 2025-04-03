@@ -13,7 +13,7 @@ def convert_numpy_types(obj):
         return None
     return obj
 
-
+varable = ""
 # Constants
 EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MERGEDDATA_2023-2023_wanted_sheets.xlsx"
 REPLACEMENT_LOG_PATH = "replacement_log.json"
