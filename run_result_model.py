@@ -133,7 +133,7 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
 
         for idx, row in participant_df.iterrows():
             value = str(row[col_name]).strip().lower()
-            if value != "unknown":
+            if value != "unknown" and value != "other" and value != "not applicable" and value != "not applicable (only for participants w/o collision)":
                 participant_df.at[idx, col_name] = pd.NA
                 participant_number = row.get("Participant number", None)
                 case_log["participant"] = participant_number

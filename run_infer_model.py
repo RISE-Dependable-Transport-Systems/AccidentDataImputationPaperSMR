@@ -95,15 +95,15 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM.csv")
     occupant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_OCCUPANT.csv")
     missing_value = var
-    determined_value_1 = f"determined_value: Provide the most likely value for the missing value in the {missing_value} column."
+    determined_value_1 = f"determined_value: Provide the most likely value for the null in the {missing_value} column."
     determined_value_2 = ""
     conjunction = ""
     missing_value_2 = ""
     if var == "GPS latitude":
         conjunction = "and"
         missing_value_2 = "GPS longitude"
-        determined_value_1 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value} column."
-        determined_value_2 = f"determined_value_1: Provide the most likely value for the missing value in the {missing_value_2} column."
+        determined_value_1 = f"determined_value_1: Provide the most likely value for the null in the {missing_value} column."
+        determined_value_2 = f"determined_value_1: Provide the most likely value for the null in the {missing_value_2} column."
 
     categories = {}
     include_category = ""
@@ -117,7 +117,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
             categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
         include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the missing value in the {missing_value} column."
+        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
 
     if prompt is None:
         prompt =  f"""
