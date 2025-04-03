@@ -4,7 +4,7 @@ import pandas as pd
 from glob import glob
 
 # Constants
-EXCEL_PATH = "../dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx"
+EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MERGEDATA_2023-2023_MODIFIED.xlsx"
 REPLACEMENT_LOG_PATH = "replacement_log.json"
 
 # Base dir to variable mapping
@@ -18,6 +18,16 @@ BASE_DIR_TO_VARIABLE = {
     "MEAN_DECEL": "Primary collision - mean deceleration",
     "DECEL_DIST": "Primary collision - deceleration distance"
 }
+
+variable_dict = {"Road type":"ROADTYPE",
+                 "Primary collision - collision speed ": "COLSPEED1",
+                 "Primary collision - mean deceleration": "DECEL1",
+                 "Primary collision - deceleration distance": "DECDIST1",
+                 "Primary collision - driving speed":"INISPEED1",
+                 "Vehicle make": "VEHMAKE",
+                 "Vehicle model": "MODEL",
+                 "GPS longitude": "GPSLONG",
+                 "GPS latitude": "GPSLAT"}
 
 # Load Excel sheets
 accident_df = pd.read_excel(EXCEL_PATH, sheet_name="ACCIDENT")
@@ -72,20 +82,20 @@ for case_id in os.listdir(base_path):
 
             # Determine original_value
             if isinstance(variable, list):  # GPS_LONG_LAT
-                row = accident_df[accident_df["Case number"] == case_id]
+                row = accident_df[accident_df["CASENR"] == case_id] 
                 original_value = {
                     v: row[v].values[0] if v in row.columns and not row[v].isna().values[0] else None
                     for v in variable
                 }
             elif variable in accident_df.columns:
-                row = accident_df[accident_df["Case number"] == case_id]
-                original_value = row[variable].values[0] if not row.empty else None
+                row = accident_df[accident_df["CASENR"] == case_id] 
+                original_value = row[variable_dict[variable]].values[0] if not row.empty else None 
             elif variable in participant_df.columns:
                 row = participant_df[
-                    (participant_df["Case number"] == case_id) &
-                    (participant_df["Participant number"] == participant_number)
+                    (participant_df["CASENR"] == case_id) & 
+                    (participant_df["PARTNR"] == participant_number) 
                 ]
-                original_value = row[variable].values[0] if not row.empty else None
+                original_value = row[variable_dict[variable]].values[0] if not row.empty else None 
             else:
                 original_value = None
 
