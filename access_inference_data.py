@@ -46,8 +46,10 @@ base_dir = "ROADTYPE"
 base_path = os.path.join(BASE_ROOT, base_dir)
 #if not os.path.isdir(base_path):
  #   continue
-
-variable = BASE_DIR_TO_VARIABLE[base_dir]
+if base_dir == "GPS_LONG_LAT":
+    variable = [variable_dict["GPS latitude"], variable_dict["GPS longitude"]]
+else:
+    variable = BASE_DIR_TO_VARIABLE[base_dir]
 
 for case_id in os.listdir(base_path):
     case_path = os.path.join(base_path, case_id)
@@ -87,10 +89,10 @@ for case_id in os.listdir(base_path):
                     v: row[v].values[0] if v in row.columns and not row[v].isna().values[0] else None
                     for v in variable
                 }
-            elif variable in accident_df.columns:
+            elif variable_dict[variable] in accident_df.columns:
                 row = accident_df[accident_df["CASENR"] == case_id] 
                 original_value = row[variable_dict[variable]].values[0] if not row.empty else None 
-            elif variable in participant_df.columns:
+            elif variable_dict[variable] in participant_df.columns:
                 row = participant_df[
                     (participant_df["CASENR"] == case_id) & 
                     (participant_df["PARTNR"] == participant_number) 
