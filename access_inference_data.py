@@ -4,7 +4,7 @@ import pandas as pd
 from glob import glob
 
 # Constants
-EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MergedData_2023-2023.xlsx "
+EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MergedData_2023-2023.xlsx"
 REPLACEMENT_LOG_PATH = "replacement_log.json"
 
 # Base dir to variable mapping
