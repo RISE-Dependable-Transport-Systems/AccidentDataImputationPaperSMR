@@ -4,7 +4,7 @@ import pandas as pd
 from glob import glob
 
 # Constants
-EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MergedData_2023-2023.xlsx"
+EXCEL_PATH = "/dataSSD/iGLAD/2023/IGLAD_MERGEDDATA_2023-2023_wanted_sheets.xlsx"
 REPLACEMENT_LOG_PATH = "replacement_log.json"
 
 # Base dir to variable mapping
@@ -30,8 +30,8 @@ variable_dict = {"Road type":"ROADTYPE",
                  "GPS latitude": "GPSLAT"}
 
 # Load Excel sheets
-accident_df = pd.read_excel(EXCEL_PATH, sheet_name="ACCIDENT")
-participant_df = pd.read_excel(EXCEL_PATH, sheet_name="PARTICIPANT")
+accident_df = pd.read_excel(EXCEL_PATH, sheet_name="ACCIDENT", header=0)
+participant_df = pd.read_excel(EXCEL_PATH, sheet_name="PARTICIPANT", header=0)
 
 # Load replacement log
 with open(REPLACEMENT_LOG_PATH, "r") as f:
