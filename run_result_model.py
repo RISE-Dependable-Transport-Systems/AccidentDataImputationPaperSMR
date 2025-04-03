@@ -117,9 +117,9 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
                     print(f"Also nulled 'GPS longitude' for case {caseID}")
 
                 # Save updated accident file
-                output_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv"
-                accident_df.to_csv(output_path, index=False)
-                print(f"Updated ACCIDENT CSV saved: {output_path}")
+            output_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv"
+            accident_df.to_csv(output_path, index=False)
+            print(f"Updated ACCIDENT CSV saved: {output_path}")
 
         # === PARTICIPANT table ===
         participant_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT_OG.csv"
@@ -128,18 +128,17 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
 
         participant_df = pd.read_csv(participant_path)
 
-        if col_name not in participant_df.columns:
-            continue
-
-        for idx, row in participant_df.iterrows():
-            value = str(row[col_name]).strip().lower()
-            if value != "unknown" and value != "other" and value != "not applicable" and value != "not applicable (only for participants w/o collision)":
-                participant_df.at[idx, col_name] = pd.NA
-                participant_number = row.get("Participant number", None)
-                case_log["participant"] = participant_number
-                print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
-                replacement_log[caseID] = case_log
-                break  # Only one replacement per case
+        if col_name in participant_df.columns:
+        
+            for idx, row in participant_df.iterrows():
+                value = str(row[col_name]).strip().lower()
+                if value != "unknown" and value != "other" and value != "not applicable" and value != "not applicable (only for participants w/o collision)":
+                    participant_df.at[idx, col_name] = pd.NA
+                    participant_number = row.get("Participant number", None)
+                    case_log["participant"] = participant_number
+                    print(f"Replaced '{col_name}' in case {caseID}, participant {participant_number}")
+                    replacement_log[caseID] = case_log
+                    break  # Only one replacement per case
 
         # Save updated participant file
         output_path = f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv"
