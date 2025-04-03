@@ -163,7 +163,7 @@ def main():
         replace_variable_of_interest(var_to_impute, cases)
 
         for casenr in cases:
-            os.system(f"python run_infer_model.py -l 20 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
+            os.system(f"python run_infer_model.py -l 1 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
 
     print(f"Selected cases: {country_case_sample_dict}")
 
