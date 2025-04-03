@@ -148,6 +148,8 @@ def replace_variable_of_interest(col_name: str, caseNrs: list[str], log_path="re
 
     # Save replacement log
     with open(log_path, "a") as f:
+        print(replacement_log)
+        exit()
         json.dump(replacement_log, f, indent=2)
         print(f"\nReplacement log saved to: {log_path}")
 
