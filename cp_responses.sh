@@ -7,7 +7,7 @@ if [ -z "$1" ]; then
 fi
 
 VAR_NAME="$1"
-BASE_DIR=~/llm_output
+BASE_DIR=~../llm_output
 SRC_DIR="$BASE_DIR/$VAR_NAME"
 DEST_DIR="$BASE_DIR/responses/$VAR_NAME"
 
