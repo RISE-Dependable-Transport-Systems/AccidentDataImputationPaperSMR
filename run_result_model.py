@@ -67,6 +67,7 @@ def filter_complete_casenumbers(col_name: str):
 
             # First filter cases so our value to impute is there
             df = df[df[col_name] != "unknown"]
+            df = df[df[df[col_name] != "other"]]
             df = df[df[col_name] != "not applicable"]
 
             country_dict = {}
