@@ -186,11 +186,10 @@ def main():
         ]
     
     new_log = {}
-    for cases in country_case_sample_array:
-        new_log.update(replace_variable_of_interest(var_to_impute, cases))
-        
-        for casenr in cases:
-            os.system(f"python run_infer_model.py -l 20 -c {casenr} -m llama3.3:latest -v '{var_to_impute}'" )
+    for case in country_case_sample_array:
+        new_log.update(replace_variable_of_interest(var_to_impute, case))
+
+        os.system(f"python run_infer_model.py -l 20 -c {case} -m llama3.3:latest -v '{var_to_impute}'" )
 
     with open(var_to_impute + "_" + log_path, "w") as f:
         json.dump(new_log, f, indent=2)
