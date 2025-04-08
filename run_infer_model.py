@@ -116,6 +116,37 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
         include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
         determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
+    
+    limits = {} # Dict of variables to use and weights for them
+
+    if missing_value == "Road type":
+        limits = {"Accident description": 0.279669763, "LOCATION": 0.266769866, "Road speed limit": 0.232714138, "Collision type": 0.110939112, "Road surface type": 0.109907121} # Dict of variables to use and weights for them
+        # 0.542
+        # 0.517
+        # 0.451
+        # 0.215
+        # 0.213
+        # sum = 1.938
+        # 0.279669763
+        # 0.266769866
+        # 0.232714138
+        # 0.110939112
+        # 0.109907121
+    elif missing_value == "Primary collision - collision speed":
+        limits = {"Primary collision - driving speed": 0.642576591, "Road speed limit": 0.191673213, "DELTAV1": 0.165750196,} # Dict of variables to use and weights for them
+        # 0.818
+        # 0.244
+        # 0.211
+        # sum = 1.273
+        # 0.818/1.273 = 0.642576591
+        # 0.244/1.273 = 0.191673213
+        # 0.211/1.273 = 0.165750196
+        # sum = 
+    elif "GPS" in missing_value:
+        limits = {"Accident description": 0.8, "Country": 0.1, "LOCATION": 0.1}
+        # 0.8
+        # 0.1
+        # 0.1
 
     if prompt is None:
         prompt =  f"""
@@ -136,6 +167,10 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     Participant data:
     {participant.to_json(orient='records')}
+
+    *Analysis limits (Must be followed exactly)*
+    Only use the following keys as variables, and the values as the weights for determining the missing value.
+    {limits}
 
     *Structured Output Requirements*
     {determined_value_1}
