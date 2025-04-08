@@ -156,10 +156,37 @@ def main():
 
     var_to_impute = arguments.variable
 
-    country_case_sample_dict = filter_complete_casenumbers(var_to_impute)
+    # country_case_sample_dict = filter_complete_casenumbers(var_to_impute)
 
+    # We know cases we want to impute, so we skip the filtering step
+    country_case_sample_array = []
+    if var_to_impute == "Road type":
+        country_case_sample_array = [
+            "23KR0059", "23IT0015", "23CN0103", "23DE0189", "23DE0169",
+            "23CZ0072", "23DE0053", "23CN0167", "23CN0017", "23IN0036",
+            "23FR0014", "23IN0008", "23DE0193", "23IN0085", "23AT0023",
+            "23CN0135", "23CZ0093", "23DE0106", "23DE0181", "23CZ0002",
+            "23CN0002", "23CN0052"
+        ]
+    elif var_to_impute == "Primary collision - collision speed":
+        country_case_sample_array = [
+            "23IT0031", "23US0139", "23DE0059", "23US0298", "23IN0063",
+            "23US0136", "23DE0077", "23CN0181", "23DE0194", "23US0023",
+            "23CZ0072", "23CN0019", "23DE0107", "23FR0014", "23CN0004",
+            "23IN0100", "23US0112", "23CN0151", "23AT0012", "23CZ0095",
+            "23US0244", "23KR0063"
+        ]
+    elif "GPS" in var_to_impute:
+        country_case_sample_array = [
+        "23CZ0023", "23CZ0088", "23IN0072", "23CN0065", "23CN0060",
+        "23DE0004", "23CN0030", "23DE0138", "23IN0003", "23DE0174",
+        "23CZ0005", "23DE0192", "23CN0064", "23KR0048", "23IN0028",
+        "23KR0042", "23DE0021", "23IN0080", "23CN0097", "23DE0038",
+        "23CN0076", "23CZ0025"
+        ]
+    
     new_log = {}
-    for cases in country_case_sample_dict.values():
+    for cases in country_case_sample_array:
         new_log.update(replace_variable_of_interest(var_to_impute, cases))
         
         for casenr in cases:
@@ -168,7 +195,7 @@ def main():
     with open(var_to_impute + "_" + log_path, "w") as f:
         json.dump(new_log, f, indent=2)
         print(f"\nReplacement log saved to: {var_to_impute + "_" + log_path}")
-        print(f"Selected cases: {country_case_sample_dict}")
+        print(f"Selected cases: {country_case_sample_array}")
 
 def handle_arguments():
 
