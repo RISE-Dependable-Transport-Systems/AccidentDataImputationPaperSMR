@@ -158,7 +158,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     Analyze the accident dataset provided and determine the missing {missing_value} {conjunction} {missing_value_2}.
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
-    - Quantifying the contribution of each relevant variable.
+    - State the contribution of each relevant variable based on the weights we provide you with. DO NOT come up with your own weights.
     {include_category}
 
     *Data*
@@ -169,7 +169,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     {participant.to_json(orient='records')}
 
     *Analysis limits (Must be followed exactly)*
-    Only use the following keys as variables, and the values as the weights for determining the missing value.
+    Only use the following keys as variables, and only use the related values as the weights for determining the missing value. Do not apply your own weights.
     {limits}
 
     *Structured Output Requirements*
