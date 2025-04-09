@@ -168,10 +168,6 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     Participant data:
     {participant.to_json(orient='records')}
 
-    *Analysis limits (Must be followed exactly)*
-    Only use the following keys as variables, and only use the related values as the weights for determining the missing value. Do not apply your own weights.
-    {limits}
-
     *Structured Output Requirements*
     {determined_value_1}
     {determined_value_2}

@@ -168,7 +168,7 @@ def main():
             "23CN0135", "23CZ0093", "23DE0106", "23DE0181", "23CZ0002",
             "23CN0002", "23CN0052"
         ]
-    elif var_to_impute == "Primary collision - collision speed":
+    elif var_to_impute == "Primary collision - collision speed ":
         country_case_sample_array = [
             "23IT0031", "23US0139", "23DE0059", "23US0298", "23IN0063",
             "23US0136", "23DE0077", "23CN0181", "23DE0194", "23US0023",
@@ -186,9 +186,9 @@ def main():
         ]
     
     new_log = {}
-    for case in country_case_sample_array:
-        new_log.update(replace_variable_of_interest(var_to_impute, case))
+    new_log.update(replace_variable_of_interest(var_to_impute, country_case_sample_array))
 
+    for case in country_case_sample_array:
         os.system(f"python run_infer_model.py -l 20 -c {case} -m llama3.3:latest -v '{var_to_impute}'" )
 
     with open(var_to_impute + "_" + log_path, "w") as f:
