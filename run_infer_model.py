@@ -122,15 +122,20 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         participant_number = data[caseID]["participant"]
         filtered_data = participant[participant["Participant number"] == participant_number]
         
-        limited_data  = [{"Road speed limit":filtered_data["Road speed limit"],
-                    "Primary collision - driving speed": filtered_data["Primary collision - driving speed"],
-                    "DELTAV1": filtered_data["DELTAV1"]}]
+        limited_data = [{
+            "Road speed limit": filtered_data["Road speed limit"].iloc[0],
+            "Primary collision - driving speed": filtered_data["Primary collision - driving speed"].iloc[0],
+            "DELTAV1": filtered_data["DELTAV1"].iloc[0]
+        }]
         
     elif missing_value == "Road type":
-        limited_data = [{"Acciden description": accident["Accident description"],
-                         "Location": accident["LOCATION"],
-                         "Road surface type": accident["Road surface type"]}]
-                         
+        row = accident.iloc[0]
+        limited_data = [{
+            "Acciden description": row["Accident description"],
+            "Location": row["LOCATION"],
+            "Road surface type": row["Road surface type"]
+        }]
+                                
         for index, row in participant.iterrows():
             partnr = row["Participant number"]
             limited_data[0][f"Road speed limit - participant_{partnr}"] = row["Road speed limit"]
