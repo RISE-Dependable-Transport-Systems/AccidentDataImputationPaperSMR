@@ -105,17 +105,41 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     categories = {}
     include_category = ""
-
-    if missing_value == "Vehicle make" or missing_value == "Road type":
+    # Check in replacement log for case
+    # We want one table to give the model with vars of interest
+    # We need to give the model correct participant data from the participant table
+        # Need to know which participant we are inferring for.
+    # We need to make sure that input from for the model is the same as before.
+        # looks like: [{key: val, key: val}]
+    # add accident desc.
+    # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
+    limited_data = {}
+    participant_number = -1
+    with open('./Primary collision - collision speed _replacement_log', 'r') as file:
+        participant_number = json.loads(file)[caseID]["participant"]
+    
+    if missing_value == "Primary collision - collision speed ":
+        filtered_data = participant[participant["Participant number"] == participant_number]
+        
+        limited_data  = [{"Road speed limit":filtered_data["Road speed limit"],
+                    "Primary collision - driving speed": filtered_data["Primary collision - driving speed"],
+                    "DELTAV1": filtered_data["DELTAV1"]}]
+        
+    elif missing_value == "Road type":
+        limited_data = [{"Acciden description": accident["Accident description"],
+                         "Location": accident["LOCATION"],
+                         "Road surface type": accident["Road surface type"]}]
+                         
+        for index, row in participant.iterrows():
+            print(row["column_name"])
+            partnr = row["Participant number"]
+            limited_data[0][f"Road speed limit - participant_{partnr}"] = row["Road speed limit"]
+        
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
-        if missing_value == "Vehicle make":
-            clean_codes = codes.dropna(subset=["VEHMAKE Code", "VEHMAKE Description"])
-            categories = dict(zip(clean_codes["VEHMAKE Code"], clean_codes["VEHMAKE Description"]))
-        elif missing_value == "Road type":
-            clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
-            categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
-        include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
+        clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
+        categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
+    include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
+    determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
     
     limits = {} # Dict of variables to use and weights for them
 
@@ -157,16 +181,12 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     *Task*
     Analyze the accident dataset provided and determine the missing {missing_value} {conjunction} {missing_value_2}.
     Your analysis should involve:
-    - Only use the variables and only use their corresponding weights to determine the missing value from the following list: {limits}
-    - State the contribution of each relevant variable based on the weights we provide you with. DO NOT come up with your own weights.
+    - Identifying which variables are most relevant to estimating the missing value.
+    - Quantifying the contribution of each relevant variable.
     {include_category}
 
     *Data*
-    Accident data:
-    {accident.to_json(orient='records')}
-
-    Participant data:
-    {participant.to_json(orient='records')}
+    {limited_data}
 
     *Structured Output Requirements*
     {determined_value_1}
