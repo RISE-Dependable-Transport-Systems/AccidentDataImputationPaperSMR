@@ -132,7 +132,6 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
                          "Road surface type": accident["Road surface type"]}]
                          
         for index, row in participant.iterrows():
-            print(row["column_name"])
             partnr = row["Participant number"]
             limited_data[0][f"Road speed limit - participant_{partnr}"] = row["Road speed limit"]
         
