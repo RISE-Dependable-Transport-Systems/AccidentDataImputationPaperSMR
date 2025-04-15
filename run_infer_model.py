@@ -114,11 +114,12 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     # add accident desc.
     # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
     limited_data = {}
-    participant_number = -1
-    with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
-        participant_number = json.loads(file)[caseID]["participant"]
     
     if missing_value == "Primary collision - collision speed ":
+        participant_number = -1
+        with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
+            data = json.load(file)
+        participant_number = data[caseID]["participant"]
         filtered_data = participant[participant["Participant number"] == participant_number]
         
         limited_data  = [{"Road speed limit":filtered_data["Road speed limit"],
