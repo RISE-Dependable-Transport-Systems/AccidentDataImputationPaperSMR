@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Optional
 from pydantic import BaseModel
 import json
+import numpy as np
 
 """
 From the docs:
@@ -83,7 +84,12 @@ class OutputGPS(BaseModel):
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
-
+def to_native(val):
+    if pd.isnull(val):
+        return None
+    elif isinstance(val, (np.generic, np.ndarray)):
+        return val.item()
+    return val
 
 def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, loop: int = 1):
 
@@ -123,22 +129,22 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         filtered_data = participant[participant["Participant number"] == participant_number]
         
         limited_data = [{
-            "Road speed limit": filtered_data["Road speed limit"].iloc[0],
-            "Primary collision - driving speed": filtered_data["Primary collision - driving speed"].iloc[0],
-            "DELTAV1": filtered_data["DELTAV1"].iloc[0]
+            "Road speed limit": to_native(filtered_data["Road speed limit"].iloc[0]),
+            "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
+            "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
         }]
         
     elif missing_value == "Road type":
         row = accident.iloc[0]
         limited_data = [{
-            "Acciden description": row["Accident description"],
-            "Location": row["LOCATION"],
-            "Road surface type": row["Road surface type"]
+            "Acciden description": to_native(row["Accident description"]),
+            "Location": to_native(row["LOCATION"]),
+            "Road surface type": to_native(row["Road surface type"])
         }]
                                 
         for index, row in participant.iterrows():
             partnr = row["Participant number"]
-            limited_data[0][f"Road speed limit - participant_{partnr}"] = row["Road speed limit"]
+            limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
         
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
