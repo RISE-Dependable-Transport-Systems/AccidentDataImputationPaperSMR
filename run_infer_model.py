@@ -98,6 +98,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv")
     participant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv")
+    safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM.csv")
     missing_value = var
     determined_value_1 = f"determined_value: Provide the most likely value for the null in the {missing_value} column."
     determined_value_2 = ""
@@ -120,31 +121,40 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     # add accident desc.
     # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
     limited_data = {}
-    
+    row = accident.iloc[0]
+    row2 = safety.iloc[0]
+
     if missing_value == "Primary collision - collision speed ":
-        participant_number = -1
-        with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
-            data = json.load(file)
-        participant_number = data[caseID]["participant"]
-        filtered_data = participant[participant["Participant number"] == participant_number]
+        #participant_number = -1
+        #with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
+        #    data = json.load(file)
+        #participant_number = data[caseID]["participant"]
+        #filtered_data = participant[participant["Participant number"] == participant_number]
         
+        #limited_data = [{
+        #    "Road speed limit": to_native(filtered_data["Road speed limit"].iloc[0]),
+        #    "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
+        #    "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
+        #}]
         limited_data = [{
-            "Road speed limit": to_native(filtered_data["Road speed limit"].iloc[0]),
-            "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
-            "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
+            "Member year": to_native(row["MEMYEAR"]),
+            "Year of accident": to_native(row["YEAR"]),
+            "Safety system type": to_native(row2["SYSTYPE"])
         }]
         
     elif missing_value == "Road type":
-        row = accident.iloc[0]
+        
+        
         limited_data = [{
-            "Acciden description": to_native(row["Accident description"]),
-            "Location": to_native(row["LOCATION"]),
-            "Road surface type": to_native(row["Road surface type"])
+            "Member year": to_native(row["MEMYEAR"]),
+            "Year of accident": to_native(row["YEAR"]),
+            "Weekday": to_native(row["WDAY"]),
+            "Safety system type": to_native(row2["SYSTYPE"])
         }]
                                 
-        for index, row in participant.iterrows():
-            partnr = row["Participant number"]
-            limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
+        #for index, row in participant.iterrows():
+        #    partnr = row["Participant number"]
+        #    limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
         
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
