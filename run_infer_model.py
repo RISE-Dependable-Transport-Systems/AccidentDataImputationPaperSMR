@@ -98,7 +98,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv")
     participant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv")
-    safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM.csv")
+    safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv")
     missing_value = var
     determined_value_1 = f"determined_value: Provide the most likely value for the null in the {missing_value} column."
     determined_value_2 = ""
