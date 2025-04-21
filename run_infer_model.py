@@ -73,7 +73,7 @@ class UsedVariablesAndWeights(BaseModel):
     weight: float
 
 class Output(BaseModel):
-    determined_value: list[int]
+    determined_value: str
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
@@ -122,7 +122,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
     #limited_data = {}
     row = accident.iloc[0]
-    if not safety:
+    if safety.empty:
        safety["SYSTYPE"] = "Antilock brake system (ABS)" 
 
     row2 = safety.iloc[0]
@@ -154,16 +154,16 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             "Safety system type": to_native(row2["SYSTYPE"])
         }]
                                 
-        for index, row in participant.iterrows():
-            partnr = row["Participant number"]
-            limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
+        #for index, row in participant.iterrows():
+        #    partnr = row["Participant number"]
+        #    limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
 
     if missing_value == "Road type":
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
         categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
         include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
+        determined_value_1 = f"determined_value: Provide a specific road type that represents the null value in the {missing_value} column."
     
     limits = {} # Dict of variables to use and weights for them
 
@@ -207,10 +207,11 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
     - Quantifying the contribution of each relevant variable.
-    {include_category}
 
-    *Data*
-    {limited_data}
+    *Accident Data*
+    {accident.to_json(orient="records")}
+    *Participant Data*
+    {participant.to_json(orient="records")}
 
     *Structured Output Requirements*
     {determined_value_1}
