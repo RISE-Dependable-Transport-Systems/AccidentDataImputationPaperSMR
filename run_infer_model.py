@@ -73,7 +73,7 @@ class UsedVariablesAndWeights(BaseModel):
     weight: float
 
 class Output(BaseModel):
-    determined_value: float
+    determined_value: list[int]
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
@@ -100,7 +100,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     participant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv")
     safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv")
     missing_value = var
-    determined_value_1 = f"determined_value: Provide the most likely value for the null in the {missing_value} column."
+    determined_value_1 = f"determined_value: Provide the most likely value range for the missing value in the {missing_value} column. The range should span 10 km/h. Only return the minimum and maximum values of the range (e.g., [min, max])."
     determined_value_2 = ""
     conjunction = ""
     missing_value_2 = ""
@@ -120,22 +120,25 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         # looks like: [{key: val, key: val}]
     # add accident desc.
     # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
-    limited_data = {}
+    #limited_data = {}
     row = accident.iloc[0]
+    if not safety:
+       safety["SYSTYPE"] = "Antilock brake system (ABS)" 
+
     row2 = safety.iloc[0]
 
     if missing_value == "Primary collision - collision speed ":
-        #participant_number = -1
-        #with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
-        #    data = json.load(file)
-        #participant_number = data[caseID]["participant"]
-        #filtered_data = participant[participant["Participant number"] == participant_number]
+        participant_number = -1
+        with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
+            data = json.load(file)
+        participant_number = data[caseID]["participant"]
+        filtered_data = participant[participant["Participant number"] == participant_number]
         
-        #limited_data = [{
-        #    "Road speed limit": to_native(filtered_data["Road speed limit"].iloc[0]),
-        #    "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
-        #    "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
-        #}]
+        limited_data = [{
+            "Road speed limit": to_native(filtered_data["Road speed limit"].iloc[0]),
+            "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
+            "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
+        }]
         limited_data = [{
             "Member year": to_native(row["MEMYEAR"]),
             "Year of accident": to_native(row["YEAR"]),
@@ -144,7 +147,6 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         
     elif missing_value == "Road type":
         
-        
         limited_data = [{
             "Member year": to_native(row["MEMYEAR"]),
             "Year of accident": to_native(row["YEAR"]),
@@ -152,15 +154,16 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             "Safety system type": to_native(row2["SYSTYPE"])
         }]
                                 
-        #for index, row in participant.iterrows():
-        #    partnr = row["Participant number"]
-        #    limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
-        
+        for index, row in participant.iterrows():
+            partnr = row["Participant number"]
+            limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
+
+    if missing_value == "Road type":
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
         categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
-    include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-    determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
+        include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
+        determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
     
     limits = {} # Dict of variables to use and weights for them
 
@@ -192,7 +195,7 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         # 0.8
         # 0.1
         # 0.1
-
+    accident_description = {"Accident description": accident["Accident description"].iloc[0]}
     if prompt is None:
         prompt =  f"""
 
