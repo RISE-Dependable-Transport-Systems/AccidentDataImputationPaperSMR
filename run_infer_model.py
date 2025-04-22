@@ -73,7 +73,7 @@ class UsedVariablesAndWeights(BaseModel):
     weight: float
 
 class Output(BaseModel):
-    determined_value: str
+    determined_value: float
     confidence: float
     variables_and_weights: list[UsedVariablesAndWeights]
 
@@ -98,20 +98,12 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
 
     accident = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_ACCIDENT.csv")
     participant = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_PARTICIPANT.csv")
-    safety = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{caseID}_SAFETYSYSTEM_OG.csv")
+    
     missing_value = var
-    determined_value_1 = f"determined_value: Provide the most likely value range for the missing value in the {missing_value} column. The range should span 10 km/h. Only return the minimum and maximum values of the range (e.g., [min, max])."
-    determined_value_2 = ""
-    conjunction = ""
-    missing_value_2 = ""
-    if var == "GPS latitude":
-        conjunction = "and"
-        missing_value_2 = "GPS longitude"
-        determined_value_1 = f"determined_value_1: Provide the most likely value for the null in the {missing_value} column."
-        determined_value_2 = f"determined_value_1: Provide the most likely value for the null in the {missing_value_2} column."
-
+    determined_value_1 = f"determined_value: Provide the most likely value for the null in the {missing_value} column."
     categories = {}
     include_category = ""
+
     # Check in replacement log for case
     # We want one table to give the model with vars of interest
     # We need to give the model correct participant data from the participant table
@@ -120,13 +112,8 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
         # looks like: [{key: val, key: val}]
     # add accident desc.
     # if need var from participant data, we puty the variable: partcipant_1: , partiicpant2: in same dict. 
-    #limited_data = {}
-    row = accident.iloc[0]
-    if safety.empty:
-       safety["SYSTYPE"] = "Antilock brake system (ABS)" 
-
-    row2 = safety.iloc[0]
-
+    limited_data = {}
+    
     if missing_value == "Primary collision - collision speed ":
         participant_number = -1
         with open('./Primary_collision-collision_speed_replacement_log.json', 'r') as file:
@@ -139,83 +126,94 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             "Primary collision - driving speed": to_native(filtered_data["Primary collision - driving speed"].iloc[0]),
             "DELTAV1": to_native(filtered_data["DELTAV1"].iloc[0])
         }]
-        limited_data = [{
-            "Member year": to_native(row["MEMYEAR"]),
-            "Year of accident": to_native(row["YEAR"]),
-            "Safety system type": to_native(row2["SYSTYPE"])
-        }]
         
     elif missing_value == "Road type":
-        
+        row = accident.iloc[0]
         limited_data = [{
-            "Member year": to_native(row["MEMYEAR"]),
-            "Year of accident": to_native(row["YEAR"]),
-            "Weekday": to_native(row["WDAY"]),
-            "Safety system type": to_native(row2["SYSTYPE"])
+            "Acciden description": to_native(row["Accident description"]),
+            "Location": to_native(row["LOCATION"]),
+            "Road surface type": to_native(row["Road surface type"])
         }]
                                 
-        #for index, row in participant.iterrows():
-        #    partnr = row["Participant number"]
-        #    limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
-
-    if missing_value == "Road type":
+        for index, row in participant.iterrows():
+            partnr = row["Participant number"]
+            limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
+        
         codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
         clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
         categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
-        include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-        determined_value_1 = f"determined_value: Provide a specific road type that represents the null value in the {missing_value} column."
+    include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
+    determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
     
-    limits = {} # Dict of variables to use and weights for them
+    cases = ["23DE0068", "23DE0125", "23DE0035", "23DE0192"]
 
-    if missing_value == "Road type":
-        limits = {"Accident description": 0.279669763, "LOCATION": 0.266769866, "Road speed limit": 0.232714138, "Collision type": 0.110939112, "Road surface type": 0.109907121} # Dict of variables to use and weights for them
-        # 0.542
-        # 0.517
-        # 0.451
-        # 0.215
-        # 0.213
-        # sum = 1.938
-        # 0.279669763
-        # 0.266769866
-        # 0.232714138
-        # 0.110939112
-        # 0.109907121
-    elif missing_value == "Primary collision - collision speed":
-        limits = {"Primary collision - driving speed": 0.642576591, "Road speed limit": 0.191673213, "DELTAV1": 0.165750196,} # Dict of variables to use and weights for them
-        # 0.818
-        # 0.244
-        # 0.211
-        # sum = 1.273
-        # 0.818/1.273 = 0.642576591
-        # 0.244/1.273 = 0.191673213
-        # 0.211/1.273 = 0.165750196
-        # sum = 
-    elif "GPS" in missing_value:
-        limits = {"Accident description": 0.8, "Country": 0.1, "LOCATION": 0.1}
-        # 0.8
-        # 0.1
-        # 0.1
-    accident_description = {"Accident description": accident["Accident description"].iloc[0]}
+    example_1_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_ACCIDENT.csv")
+    example_1_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_PARTICIPANT.csv")
+    example_1_determined_val: str = example_1_acc.iloc[0][missing_value]
+
+    example_1_acc[missing_value] = np.Na  # or np.nan
+
+    example_2_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_ACCIDENT.csv")
+    example_2_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_PARTICIPANT.csv")
+    example_2_determined_val: str = example_2_acc.iloc[0][missing_value]
+    example_2_acc[missing_value] = np.Na  # or np.nan]
+
+    example_3_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_ACCIDENT.csv")
+    example_3_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_PARTICIPANT.csv")
+    example_3_determined_val: str = example_3_acc.iloc[0][missing_value]
+    example_3_acc[missing_value] = np.Na  # or np.nan
+
+    example_4_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_ACCIDENT.csv")
+    example_4_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_PARTICIPANT.csv")
+    example_4_determined_val: str = example_4_acc.iloc[0][missing_value]
+    example_4_acc[missing_value] = np.Na  # or np.nan
+
     if prompt is None:
         prompt =  f"""
 
     *Role*
     You are an expert in accident data analysis.
 
+    *Few-shot Examples*
+    Example 1:
+    Missing: {missing_value}
+    Accident Data: {example_1_acc.to_json(orient="records")}
+    Partipant Data: {example_1_part.to_json(orient="records")}
+    Determined Value: {example_1_determined_val}
+    
+    Example 2:
+    Missing: {missing_value}
+    Accident Data: {example_2_acc.to_json(orient="records")}
+    Partipant Data: {example_2_part.to_json(orient="records")}
+    Determined Value: {example_2_determined_val}
+
+    Example 3:
+    Missing: {missing_value}
+    Accident Data: {example_3_acc.to_json(orient="records")}
+    Partipant Data: {example_3_part.to_json(orient="records")}
+    Determined Value: {example_3_determined_val}
+    
+    Example 4:
+    Missing: {missing_value}
+    Accident Data: {example_4_acc.to_json(orient="records")}
+    Partipant Data: {example_4_part.to_json(orient="records")}
+    Determined Value: {example_4_determined_val}
+
     *Task*
-    Analyze the accident dataset provided and determine the missing {missing_value} {conjunction} {missing_value_2}.
+    Analyze the accident dataset provided and determine the missing {missing_value} .
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
     - Quantifying the contribution of each relevant variable.
+    {include_category}
 
     *Accident Data*
     {accident.to_json(orient="records")}
+
     *Participant Data*
     {participant.to_json(orient="records")}
 
     *Structured Output Requirements*
     {determined_value_1}
-    {determined_value_2}
     confidence: specify a confidence percentage in the determined_value imputation
     used_variable: denote the variable from the provided data used for the imputation, ensure this value is just related to one variable.
     weight: Assign a weight (0-1) for the used_variable representing its relative contribution in the imputation of the determined_value. All weights should add up to 1
