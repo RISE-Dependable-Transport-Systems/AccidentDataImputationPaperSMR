@@ -147,26 +147,26 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     
     cases = ["23DE0068", "23DE0125", "23DE0035", "23DE0192"]
 
-    example_1_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_ACCIDENT.csv")
-    example_1_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_PARTICIPANT.csv")
+    example_1_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_ACCIDENT_OG.csv")
+    example_1_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_PARTICIPANT_OG.csv")
     example_1_determined_val: str = example_1_acc.iloc[0][missing_value]
 
-    example_1_acc[missing_value] = np.Na  # or np.nan
+    example_1_acc[missing_value] = pd.NA  # or np.nan
 
-    example_2_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_ACCIDENT.csv")
-    example_2_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_PARTICIPANT.csv")
+    example_2_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_ACCIDENT_OG.csv")
+    example_2_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_PARTICIPANT_OG.csv")
     example_2_determined_val: str = example_2_acc.iloc[0][missing_value]
-    example_2_acc[missing_value] = np.Na  # or np.nan]
+    example_2_acc[missing_value] = pd.NA  # or np.nan]
 
-    example_3_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_ACCIDENT.csv")
-    example_3_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_PARTICIPANT.csv")
+    example_3_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_ACCIDENT_OG.csv")
+    example_3_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_PARTICIPANT_OG.csv")
     example_3_determined_val: str = example_3_acc.iloc[0][missing_value]
-    example_3_acc[missing_value] = np.Na  # or np.nan
+    example_3_acc[missing_value] = pd.NA  # or np.nan
 
-    example_4_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_ACCIDENT.csv")
-    example_4_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_PARTICIPANT.csv")
+    example_4_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_ACCIDENT_OG.csv")
+    example_4_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_PARTICIPANT_OG.csv")
     example_4_determined_val: str = example_4_acc.iloc[0][missing_value]
-    example_4_acc[missing_value] = np.Na  # or np.nan
+    example_4_acc[missing_value] = pd.NA  # or np.nan
 
     if prompt is None:
         prompt =  f"""
