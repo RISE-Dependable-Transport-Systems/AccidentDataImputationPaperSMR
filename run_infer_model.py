@@ -22,6 +22,125 @@ We recommend adhering to the following configurations when utilizing the DeepSee
     When evaluating model performance, it is recommended to conduct multiple tests and average the results.
 
 """
+road_types = {
+    "tags": {
+        "motorway":        "Major controlled-access highway for long-distance traffic",
+        "motorway_link":   "Short link road leading to or from a motorway",
+        "trunk":           "Important road connecting large towns and cities",
+        "trunk_link":      "Short link to connect or exit a trunk road",
+        "primary":         "Primary route between large towns",
+        "primary_link":    "Short link to connect or exit a primary road",
+        "secondary":       "Secondary route of regional importance",
+        "secondary_link":  "Short link to connect or exit a secondary road",
+        "tertiary":        "Tertiary road connecting smaller towns or villages",
+        "tertiary_link":   "Short link to connect or exit a tertiary road",
+        "unclassified":    "Minor public road; doesn’t fit into higher classifications",
+        "residential":     "Street primarily for access to residences",
+        "living_street":   "Street designed for pedestrian priority; very low vehicle speeds",
+        "service":         "Low-capacity access road, parking aisle, driveway, or alley",
+        "track":           "Rural or agricultural road, usually unpaved",
+        "path":            "Unspecified path for non-motorized use; may include walking, cycling, or animals",
+        "footway":         "Path dedicated to pedestrian use only",
+        "cycleway":        "Path dedicated to cyclists",
+        "pedestrian":      "Area or street designated for pedestrians only",
+        "steps":           "Stairway for pedestrian use",
+        "main road":       "General term for high-capacity roads like arterials or highways",
+        "primary road":    "Main route between major towns; similar to primary in OSM",
+        "major arterial":  "High-volume road within urban settings; links major areas",
+        "trunk road":      "Another term for major intercity routes (like 'trunk' in OSM)",
+        "A-road (UK)":     "Major UK road classification below motorways; comparable to trunk/primary",
+        "highway (urban)": "High-capacity urban road; often multilane and signalized",
+        "urban freeway":   "Controlled-access highway within a city",
+        "secondary road":  "Lower-priority arterial; serves regional/local traffic",
+        "minor arterial":  "Arterial road with less traffic capacity than a primary/major arterial",
+        "secondary highway": "Secondary-level intercity road",
+        "major collector": "Intermediate road collecting from local streets, feeding arterials",
+        "B-road (UK)":     "UK secondary route; typically narrower and slower than A-roads",
+        "collector road":  "Street that connects local roads to arterials",
+        "feeder road":     "Another term for collector road; channels traffic to major roads",
+        "neighborhood collector": "Collector road serving a residential area",
+        "distributor road": "Connects local roads to arterials in a neighborhood grid",
+        "tertiary road":   "Small interconnecting street for local circulation",
+        "access road":     "Small road used primarily to reach properties",
+        "neighborhood street": "Local residential street within a neighborhood",
+        "tertiary/local road": "Blended category for smaller local or tertiary roads",
+        "local street":    "Street primarily for direct property access",
+        "parking lot":     "Area for vehicle storage; not used for through traffic",
+        "parking area":    "Zone designated for parking vehicles",
+        "vehicle storage area": "Another term for parking area or parking lot",
+        "parking facility": "Structure or open space for organized vehicle parking",
+        "off-street parking": "Parking not located directly on the road itself",
+        "gated road":      "Access-controlled road, often private or limited to residents",
+        "non-public road": "Road not maintained for general public use",
+        "restricted access road": "Road where entry is controlled or limited",
+        "private drive":   "Driveway or road owned by individuals or institutions",
+        "internal road (e.g., campus/industrial)": "Private circulation road within facilities",
+        "sidewalk":        "Path adjacent to a street for pedestrian use",
+        "pedestrian path": "Generic term for walking routes not adjacent to roads",
+        "walkway":         "Synonym for footpath or sidewalk",
+        "pavement (UK)":   "UK term for sidewalk",
+        "bike path":       "Path primarily designated for bicycle use",
+        "shared use path": "Mixed-use path for bikes, pedestrians, and possibly others",
+        "greenway":        "Scenic or recreational corridor for non-motorized travel",
+        "trail":           "Off-road path, typically for recreation or non-vehicular travel",
+        "multi-use path":  "Path designed to accommodate multiple non-motorized users",
+        "shared space":    "Street or area with little/no separation between vehicles and pedestrians",
+        "play street":     "Temporarily or permanently closed road for child play",
+        "woonerf":         "Dutch concept for shared space street, cars allowed but at walking pace",
+        "pedestrian-priority zone": "Zone where pedestrians have priority over vehicles",
+        "home zone":       "Residential street where pedestrians and play take priority",
+        "dirt road":       "Unpaved road composed of native soil",
+        "gravel road":     "Unpaved road surfaced with gravel",
+        "unpaved road":    "Generic term for roads without asphalt or concrete surface",
+        "earth track":     "Path or road with bare soil, usually informal or rural",
+        "country road":    "Rural road with low traffic volume; may be unsealed",
+        "forest road":     "Road providing access to forestry or wilderness areas",
+    }
+}
+
+road_type_equivalents = {
+    "1": [
+        "main road", "primary road", "major arterial", "trunk road", "A-road (UK)", "highway (urban)", "urban freeway",
+        "motorway", "motorway_link", "trunk", "trunk_link"
+    ],
+    "2": [
+        "secondary road", "minor arterial", "secondary highway", "major collector", "B-road (UK)",
+        "primary", "primary_link", "secondary", "secondary_link"
+    ],
+    "3": [
+        "collector road", "feeder road", "neighborhood collector", "distributor road", "tertiary road",
+        "tertiary", "tertiary_link", "unclassified"
+    ],
+    "4": [
+        "residential street", "access road", "neighborhood street", "tertiary/local road", "local street",
+        "residential", "living_street", "unclassified", "service"
+    ],
+    "5": [
+        "parking lot", "parking area", "vehicle storage area", "parking facility", "off-street parking",
+        "service"  
+    ],
+    "6": [
+        "gated road", "non-public road", "restricted access road", "private drive", "internal road (e.g., campus/industrial)",
+        "residential", "service", "track", "unclassified", "tertiary"  
+    ],
+    "7": [
+        "sidewalk", "pedestrian path", "footway", "walkway", "pavement (UK)",
+        "pedestrian", "path", "steps"
+    ],
+    "8": [
+        "bike path", "cycleway", "shared use path", "greenway", "trail", "multi-use path",
+        "path", "track"
+    ],
+    "9": [
+        "shared space", "play street", "living street", "woonerf", "pedestrian-priority zone", "home zone",
+        "living_street", "residential" 
+    ],
+    "10": [
+        "dirt road", "gravel road", "unpaved road", "earth track", "country road", "forest road",
+        "track", "service", "unclassified", "residential", "tertiary"  
+    ]
+}
+
 
 
 def load_routes(file_path):
@@ -139,34 +258,13 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
             partnr = row["Participant number"]
             limited_data[0][f"Road speed limit - participant_{partnr}"] = to_native(row["Road speed limit"])
         
-        codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
-        clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
-        categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
-    include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
-    determined_value_1 = f"determined_value: Provide only the numeric code that represents the most likely value for the null in the {missing_value} column."
+        #codes = pd.read_excel("/dataSSD/iGLAD/2023/Codes.xlsx")
+        #clean_codes = codes.dropna(subset=["ROADTYPE Code", "ROADTYPE Description"])
+        #categories = dict(zip(clean_codes["ROADTYPE Code"], clean_codes["ROADTYPE Description"]))
+    #include_category = f"- When inferring the value for this variable, select only from this list: {categories}"
+    determined_value_1 = f"determined_value: Provide only the numeric key from the mappping that represents the most likely value for the null in the {missing_value} column."
     
-    cases = ["23DE0068", "23DE0125", "23DE0035", "23DE0192"]
 
-    example_1_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_ACCIDENT_OG.csv")
-    example_1_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[0]}_PARTICIPANT_OG.csv")
-    example_1_determined_val: str = example_1_acc.iloc[0][missing_value]
-
-    example_1_acc[missing_value] = pd.NA  # or np.nan
-
-    example_2_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_ACCIDENT_OG.csv")
-    example_2_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[1]}_PARTICIPANT_OG.csv")
-    example_2_determined_val: str = example_2_acc.iloc[0][missing_value]
-    example_2_acc[missing_value] = pd.NA  # or np.nan]
-
-    example_3_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_ACCIDENT_OG.csv")
-    example_3_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[2]}_PARTICIPANT_OG.csv")
-    example_3_determined_val: str = example_3_acc.iloc[0][missing_value]
-    example_3_acc[missing_value] = pd.NA  # or np.nan
-
-    example_4_acc = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_ACCIDENT_OG.csv")
-    example_4_part = pd.read_csv(f"/dataSSD/iGLAD/2023/Processed_csv/{cases[3]}_PARTICIPANT_OG.csv")
-    example_4_determined_val: str = example_4_acc.iloc[0][missing_value]
-    example_4_acc[missing_value] = pd.NA  # or np.nan
 
     if prompt is None:
         prompt =  f"""
@@ -174,37 +272,20 @@ def prompt_llm(model: str, caseID: str, var: str, prompt: Optional[str] = None, 
     *Role*
     You are an expert in accident data analysis.
 
-    *Few-shot Examples*
-    Example 1:
-    Missing: {missing_value}
-    Accident Data: {example_1_acc.to_json(orient="records")}
-    Partipant Data: {example_1_part.to_json(orient="records")}
-    Determined Value: {example_1_determined_val}
-    
-    Example 2:
-    Missing: {missing_value}
-    Accident Data: {example_2_acc.to_json(orient="records")}
-    Partipant Data: {example_2_part.to_json(orient="records")}
-    Determined Value: {example_2_determined_val}
+    *Road type Information*
+    Use the following road type information to select a roadtype:
+    {road_types}
 
-    Example 3:
-    Missing: {missing_value}
-    Accident Data: {example_3_acc.to_json(orient="records")}
-    Partipant Data: {example_3_part.to_json(orient="records")}
-    Determined Value: {example_3_determined_val}
-    
-    Example 4:
-    Missing: {missing_value}
-    Accident Data: {example_4_acc.to_json(orient="records")}
-    Partipant Data: {example_4_part.to_json(orient="records")}
-    Determined Value: {example_4_determined_val}
+    *Road type mappings*
+    Use the following mapping of the road type to output the correct category    
+    {road_type_equivalents}
 
     *Task*
     Analyze the accident dataset provided and determine the missing {missing_value} .
     Your analysis should involve:
     - Identifying which variables are most relevant to estimating the missing value.
     - Quantifying the contribution of each relevant variable.
-    {include_category}
+    - Use the road type mappings as the output
 
     *Accident Data*
     {accident.to_json(orient="records")}
