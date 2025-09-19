@@ -81,3 +81,5 @@ https://hdl.handle.net/2077/89660
 - **Christopher Axt** — Department of Computer Science and Engineering, Chalmers University of Technology & University of Gothenburg (Gothenburg, Sweden).
 
 *This thesis was conducted in collaboration with RISE - Research Institutes of Sweden, under the supervision of **Fredrik Warg** and **Thanh Bui**, as part of their Synergies project.*
+
+*This work was partly funded by the European Union within the Synergies project. Views and opinions expressed are however those of the author(s) only and do not necessarily reflect those of the European Union or European Climate, Infrastructure and Environment Executive Agency (CINEA). Neither the European Union nor the granting authority can be held responsible for them.* 
