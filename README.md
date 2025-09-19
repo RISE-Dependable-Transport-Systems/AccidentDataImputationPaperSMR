@@ -10,13 +10,14 @@ The project investigates whether large language models can impute missing values
 ---
 
 ## Thesis Link
-[Add link once thesis is published]
+
+https://hdl.handle.net/2077/89660
 
 ---
 
 ## Repository Structure
 
-├── README.md
+├── README\.md
 ├── LICENSE
 ├── CITATION.cff
 ├── requirements.txt
@@ -29,6 +30,8 @@ The project investigates whether large language models can impute missing values
 ├── data/
 ├── xml/
 └── artifacts/
+
+---
 
 ## Files & Directories
 
@@ -70,9 +73,11 @@ The project investigates whether large language models can impute missing values
 - **output.xodr** — processed OpenDRIVE map (e.g., cleaned or subset using `road_extractor.py`).
 - **basic_scenario.xosc** — stripped-down OpenSCENARIO variant containing only the minimum **basic variables** (as defined in Table 5.3 of the thesis).
 
+---
+
 ## Authors
 
 - **Younis Akel** — Department of Computer Science and Engineering, Chalmers University of Technology & University of Gothenburg (Gothenburg, Sweden).  
 - **Christopher Axt** — Department of Computer Science and Engineering, Chalmers University of Technology & University of Gothenburg (Gothenburg, Sweden).
 
-*Conducted in collaboration with RISE – Research Institutes of Sweden (Synergies project).*
+*This thesis was conducted in collaboration with RISE - Research Institutes of Sweden, under the supervision of **Fredrik Warg** and **Thanh Bui**, as part of their Synergies project.*
